@@ -45,7 +45,7 @@ export default function TypedChecklist({ items, color = '#FF1A1A', runKey, class
   }, [line, chars, items]);
 
   return (
-    <ul className={`flex flex-col gap-2.5 ${className}`} aria-label={items.join(', ')}>
+    <ul className={`flex flex-col gap-3 md:gap-5 ${className}`} aria-label={items.join(', ')}>
       {items.map((text, i) => {
         const done = i < line;
         const typing = i === line;
@@ -53,9 +53,9 @@ export default function TypedChecklist({ items, color = '#FF1A1A', runKey, class
         const shown = done ? text : text.slice(0, chars);
         const checked = done || (typing && chars >= text.length);
         return (
-          <li key={i} className="flex items-center gap-3" aria-hidden="true">
+          <li key={i} className="flex items-center gap-3 md:gap-4" aria-hidden="true">
             {/* círculo con un check grueso que se dibuja y sobresale del círculo */}
-            <svg width="30" height="30" viewBox="0 0 30 30" className="flex-shrink-0 overflow-visible" style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.4))' }}>
+            <svg viewBox="0 0 30 30" className="w-8 h-8 md:w-11 md:h-11 flex-shrink-0 overflow-visible" style={{ filter: 'drop-shadow(0 0 10px rgba(255,40,40,0.55))' }}>
               <circle cx="13" cy="16" r="10.5" fill="none" stroke={color} strokeWidth="2.4" />
               <path
                 d="M7.5 15.5 L12.5 21 L27 4"
@@ -70,8 +70,8 @@ export default function TypedChecklist({ items, color = '#FF1A1A', runKey, class
               />
             </svg>
             <span
-              className="text-xl md:text-2xl leading-tight whitespace-nowrap"
-              style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 800, color, letterSpacing: '-0.01em', textShadow: '0 2px 12px rgba(0,0,0,0.45)' }}
+              className="text-[22px] md:text-[32px] leading-tight whitespace-nowrap"
+              style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 800, color, letterSpacing: '-0.01em', textShadow: '0 0 18px rgba(255,40,40,0.55), 0 2px 10px rgba(0,0,0,0.5)' }}
             >
               {shown}
               {typing && chars < text.length && (

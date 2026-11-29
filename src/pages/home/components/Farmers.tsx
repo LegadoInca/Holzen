@@ -347,22 +347,18 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
               {/* Ficha del café del productor (se abre con "Quiero beber su café") */}
               {product && (
                 <div
-                  className="fixed inset-0 z-[70] p-3 pt-24 md:p-6 md:pt-24 flex flex-col items-center justify-center gap-4 md:gap-5 bg-black/75 backdrop-blur-sm"
+                  className="fixed inset-0 z-[70] p-3 pt-24 md:p-6 md:pt-24 flex flex-col lg:flex-row items-center justify-center gap-4 md:gap-5 lg:gap-10 bg-black/75 backdrop-blur-sm"
                   style={{ opacity: showCoffee ? 1 : 0, pointerEvents: showCoffee ? 'auto' : 'none', transition: 'opacity 0.3s ease' }}
                   onClick={() => setShowCoffee(false)}
                 >
-                  {/* Compromisos, fuera de la ficha como un aviso: se escriben solos y se marcan */}
+                  {/* Compromisos como aviso: a la derecha de la ficha (arriba en pantallas chicas) */}
                   {showCoffee && (
-                    <div className="w-full max-w-3xl flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <TypedChecklist
-                        className="md:flex-row md:justify-center md:gap-8"
-                        runKey={product.id}
-                        items={[t('farmers_promise1'), t('farmers_promise2'), t('farmers_promise3')]}
-                      />
+                    <div className="w-full max-w-3xl lg:w-auto lg:max-w-none flex-shrink-0 lg:order-2" onClick={(e) => e.stopPropagation()}>
+                      <TypedChecklist runKey={product.id} items={[t('farmers_promise1'), t('farmers_promise2'), t('farmers_promise3')]} />
                     </div>
                   )}
                   <div
-                    className="w-full max-w-3xl min-h-0 flex-shrink overflow-y-auto rounded-2xl"
+                    className="w-full max-w-3xl min-h-0 flex-shrink overflow-y-auto rounded-2xl lg:order-1 lg:max-h-full"
                     style={{
                       background: '#F7F4EA',
                       border: '1px solid rgba(13,13,12,0.10)',
