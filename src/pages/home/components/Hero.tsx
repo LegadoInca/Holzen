@@ -17,10 +17,10 @@ const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
 const LIME = '#BBDA1F';
 const GREEN = '#26E237'; // verde de la palabra "holzen" del logo (botones)
-const ORANGE = '#F52E01'; // naranja del titular (tomado de la imagen de referencia)
+const ORANGE = '#FF1A1A'; // rojo vivo/eléctrico de la frase resaltada del titular
 const INK = '#0D0D0C';
 
-// Resalta en naranja y letra cursiva la parte indicada del titular (p. ej. "second chance")
+// Resalta en rojo vivo y letra cursiva la parte indicada del titular (p. ej. "second chance")
 const highlightTitle = (text: string, highlight: string) => {
   const i = highlight ? text.indexOf(highlight) : -1;
   if (i < 0) return text;
@@ -114,7 +114,7 @@ const Hero = () => {
       ))}
 
       {/* Oscurecido parejo (sin viñeta) para que el texto se lea sobre el video */}
-      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.32)' }} />
+      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.2)' }} />
 
 
       {/* Contenido */}

@@ -8,8 +8,8 @@ const cs = {
 
   // Hero
   hero_eyebrow: 'Specialty káva · Peru',
-  hero_subtitle: 'Toto není jen káva,\nJe to druhá šance.',
-  // parte del titular que va en naranja y letra cursiva (debe coincidir con el texto de hero_subtitle)
+  hero_subtitle: 'Toto není jen káva,\nJe to druhá šance',
+  // parte del titular que va en rojo y letra cursiva (debe coincidir con el texto de hero_subtitle)
   hero_subtitle_highlight: 'druhá šance',
   hero_cta_primary: 'VYTVOŘIT DOPAD',
   hero_cta_secondary: 'Naši farmáři',
