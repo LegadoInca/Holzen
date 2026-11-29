@@ -143,8 +143,8 @@ const Hero = () => {
           />
           <h1
             ref={titleRef}
-            // escritorio: sin cortes de línea y un poco corrido a la derecha; móvil: baja de línea según el ancho
-            className="whitespace-pre-line md:whitespace-pre md:pl-12"
+            // escritorio: sin cortes de línea, alineado con la "z" de holzen (83 px = 183/176 × 80 px del logo); móvil: baja de línea según el ancho
+            className="whitespace-pre-line md:whitespace-pre md:pl-[83px]"
             style={{
               fontFamily: "'Inter', system-ui, sans-serif",
               fontWeight: 600,
