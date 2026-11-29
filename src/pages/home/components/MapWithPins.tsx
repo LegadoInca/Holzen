@@ -172,13 +172,25 @@ const MapWithPins = ({
       className="relative"
     >
       <div className="relative w-full select-none" style={{ height: '580px' }}>
-        <img
-          src="/Holzen/images/mapa.png"
-          alt={t('map_alt')}
-          className="w-full h-full object-contain object-center"
-          style={{ filter: 'drop-shadow(0 0 40px rgba(201,169,110,0.15))' }}
-          draggable={false}
-        />
+        {/* Mapa: la silueta de mapa.png recorta un degradado vertical (tonos del resaltador del hero) */}
+        <div className="absolute inset-0" style={{ filter: 'drop-shadow(0 0 40px rgba(245,46,1,0.18))' }}>
+          <div
+            role="img"
+            aria-label={t('map_alt')}
+            className="w-full h-full"
+            style={{
+              background: 'linear-gradient(180deg, #FF8A00 0%, #F52E01 55%, #E5300A 100%)',
+              WebkitMaskImage: 'url(/Holzen/images/mapa.png)',
+              maskImage: 'url(/Holzen/images/mapa.png)',
+              WebkitMaskSize: 'contain',
+              maskSize: 'contain',
+              WebkitMaskPosition: 'center',
+              maskPosition: 'center',
+              WebkitMaskRepeat: 'no-repeat',
+              maskRepeat: 'no-repeat',
+            }}
+          />
+        </div>
 
         {pins.map((pin) => {
           const isActive = active === pin.id;

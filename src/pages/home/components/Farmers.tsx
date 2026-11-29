@@ -60,8 +60,9 @@ const Farmers = () => {
                 {t('farmers_eyebrow')}
               </p>
               <h2
-                className="text-3xl md:text-5xl"
-                style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 600, letterSpacing: '-0.025em', color: INK, lineHeight: 1.05 }}
+                className="text-5xl md:text-7xl"
+                // cursiva en el verde de "holzen" del logo
+                style={{ fontFamily: "'Dancing Script', cursive", fontWeight: 700, color: '#26E237', lineHeight: 1.05 }}
               >
                 {t('farmers_title')}
               </h2>

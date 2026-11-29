@@ -12,7 +12,6 @@ const HERO_POSTER = '/Holzen/images/hero4-poster.jpg';
 const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
 const LIME = '#BBDA1F';
-const GREEN = '#26E237'; // verde de la palabra "holzen" del logo (botones)
 // Resaltador tipo "brochazo" detrás de la frase destacada: naranja #F52E01 con
 // degradado y bordes irregulares a la derecha (SVG como fondo, se estira al texto).
 const HIGHLIGHT_BRUSH = `url("data:image/svg+xml,${encodeURIComponent(
@@ -60,9 +59,6 @@ const highlightTitle = (text: string, highlight: string) => {
   );
 };
 
-const scrollTo = (id: string) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-};
 
 const Hero = () => {
   const { t, i18n } = useTranslation();
@@ -160,23 +156,6 @@ const Hero = () => {
           </h1>
           </div>
 
-          {/* móvil: botones abajo, justo encima del texto "Specialty coffee · Peru"; escritorio: debajo del titular */}
-          <div className="absolute left-5 right-5 bottom-40 md:left-0 md:right-auto md:bottom-auto md:top-full md:mt-14 flex flex-wrap gap-3">
-            <button
-              onClick={() => scrollTo('products')}
-              className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide uppercase whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-white"
-              style={{ background: GREEN, border: `1px solid ${GREEN}`, color: INK }}
-            >
-              {t('hero_cta_primary')}
-            </button>
-            <button
-              onClick={() => scrollTo('farmers')}
-              className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide whitespace-nowrap cursor-pointer transition-all duration-200 hover:!bg-[#26E237] hover:!text-[#0D0D0C]"
-              style={{ background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN }}
-            >
-              {t('hero_cta_secondary')}
-            </button>
-          </div>
         </div>
 
         {/* Pie pequeño */}
