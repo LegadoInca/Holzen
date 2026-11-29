@@ -16,6 +16,7 @@ const FADE_MS = 1400; // duración del fundido entre videos
 const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
 const LIME = '#BBDA1F';
+const GREEN = '#26E237'; // verde de la palabra "holzen" del logo (botones)
 const ORANGE = '#F52E01'; // naranja del titular (tomado de la imagen de referencia)
 const INK = '#0D0D0C';
 
@@ -112,29 +113,9 @@ const Hero = () => {
         />
       ))}
 
-      {/* Oscurecido lateral para que el texto lima se lea (como la referencia) */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.60) 36%, rgba(0,0,0,0.14) 68%, rgba(0,0,0,0) 100%)',
-        }}
-      />
-      <div
-        className="absolute inset-0"
-        style={{ background: 'linear-gradient(0deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 40%)' }}
-      />
-      {/* Sombra suave abajo a la derecha: asegura que la descripción se lea sobre cualquier foto */}
-      <div
-        className="absolute inset-0 hidden md:block"
-        style={{ background: 'radial-gradient(ellipse 55% 50% at 84% 80%, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0) 72%)' }}
-      />
-      {/* Degradado arriba: el navbar transparente se lee sobre cualquier foto */}
-      <div
-        className="absolute inset-0"
-        style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 24%)' }}
-      />
-      <div className="absolute inset-0 bg-black/30 md:hidden" />
+      {/* Oscurecido parejo (sin viñeta) para que el texto se lea sobre el video */}
+      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.32)' }} />
+
 
       {/* Contenido */}
       <div className="relative z-10 h-full max-w-[1400px] mx-auto px-5 md:px-10 flex flex-col">
@@ -168,14 +149,14 @@ const Hero = () => {
                 <button
                   onClick={() => scrollTo('products')}
                   className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide uppercase whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-white"
-                  style={{ background: LIME, border: `1px solid ${LIME}`, color: INK }}
+                  style={{ background: GREEN, border: `1px solid ${GREEN}`, color: INK }}
                 >
                   {t('hero_cta_primary')}
                 </button>
                 <button
                   onClick={() => scrollTo('farmers')}
-                  className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide whitespace-nowrap cursor-pointer transition-all duration-200 hover:!bg-[#BBDA1F] hover:!text-[#0D0D0C]"
-                  style={{ background: 'transparent', border: `1px solid ${LIME}`, color: LIME }}
+                  className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide whitespace-nowrap cursor-pointer transition-all duration-200 hover:!bg-[#26E237] hover:!text-[#0D0D0C]"
+                  style={{ background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN }}
                 >
                   {t('hero_cta_secondary')}
                 </button>
