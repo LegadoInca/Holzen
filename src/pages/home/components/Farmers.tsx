@@ -16,8 +16,8 @@ const shown = farmers.filter((f) => !HIDDEN.includes(f.name));
 
 // Título tipo póster (letra condensada gruesa)
 const TITLE_FONT: React.CSSProperties = { display: 'block', fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontSize: '1em', lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: '-0.005em' };
-const TITLE_MINT = '#BDF7B4';
-const TITLE_DEEP = '#0E9F2C';
+const TITLE_MINT = '#26E237'; // verde de "holzen" del hero
+const TITLE_DEEP = '#BDF7B4'; // verde claro (zona curva del final)
 // zona en verde profundo: borde CURVO como el de la mancha de la referencia
 const TITLE_CURVE = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='#000' d='M52 0 C53 38 62 62 76 76 C85 85 93 90 100 92 L100 0 Z'/></svg>",
@@ -132,7 +132,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
         </div>
 
         {/* ── Carrusel: uno grande al centro, los demás a los costados ── */}
-        <div className="relative -mt-3 md:-mt-6 h-[455px] md:h-[565px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
+        <div className="relative -mt-6 md:-mt-16 h-[430px] md:h-[530px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
           {shown.map((farmer, idx) => {
             const n = shown.length;
             let off = (idx - cur + n) % n;
@@ -146,10 +146,11 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                 style={{
                   transform: `translateX(calc(-50% + ${off} * var(--f-gap))) scale(${center ? 1 : 0.74})`,
                   transformOrigin: 'top center',
-                  opacity: visible ? (center ? 1 : 0.55) : 0,
+                  opacity: visible ? 1 : 0,
                   zIndex: center ? 3 : visible ? 2 : 1,
-                  filter: center ? 'none' : 'blur(0.5px)',
-                  transition: 'transform 0.8s cubic-bezier(0.2,0.8,0.2,1), opacity 0.6s ease',
+                  // laterales opacos (tapan el título) pero atenuados
+                  filter: center ? 'none' : 'brightness(1.12) contrast(0.78) saturate(0.7)',
+                  transition: 'transform 0.8s cubic-bezier(0.2,0.8,0.2,1), opacity 0.6s ease, filter 0.6s ease',
                   pointerEvents: visible ? 'auto' : 'none',
                 }}
               >
@@ -159,9 +160,6 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                   tabIndex={center ? -1 : 0}
                   aria-label={center ? undefined : farmer.name}
                 >
-                  <p className="mb-2 text-lg md:text-xl leading-tight" style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, color: INK }}>
-                    {farmer.name.split(' ')[0]}
-                  </p>
                   <div
                     className="relative overflow-hidden rounded-xl"
                     style={{ aspectRatio: '3 / 4', background: '#d9d6cc', boxShadow: center ? '0 18px 40px rgba(13,13,12,0.28)' : 'none' }}
@@ -172,6 +170,22 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                       className="absolute inset-0 w-full h-full object-cover object-top"
                       style={{ filter: 'grayscale(1) contrast(1.05)' }}
                     />
+                    {/* nombre dentro de la foto, arriba a la derecha, en naranja degradado */}
+                    <span
+                      className="absolute top-3 right-3 md:top-4 md:right-4 text-2xl md:text-[32px] leading-none uppercase"
+                      style={{
+                        fontFamily: "'Inter', system-ui, sans-serif",
+                        fontWeight: 900,
+                        letterSpacing: '-0.01em',
+                        backgroundImage: 'linear-gradient(90deg, #FF8A00 0%, #F52E01 100%)',
+                        WebkitBackgroundClip: 'text',
+                        backgroundClip: 'text',
+                        color: 'transparent',
+                        filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.45))',
+                      }}
+                    >
+                      {farmer.name.split(' ')[0]}
+                    </span>
                   </div>
                 </button>
 
