@@ -1,12 +1,17 @@
 import { useTranslation } from 'react-i18next';
+import { useEffect, useRef, useState } from 'react';
 
 // ─────────────────────────────────────────────────────────────
-// Video de fondo del hero, en bucle y sin sonido.
-// Para cambiarlo, sube el MP4 a public/videos/ y cambia esta línea.
-// La foto se usa como portada mientras carga el video.
+// Fondo del hero: se alternan una foto (con zoom lento) y un video,
+// con fundido entre ambos, en ciclo.
+//   foto (IMAGE_MS) → fundido → video completo → fundido → foto …
+// Los MP4 "-web"/"-mobile" son versiones comprimidas de hero8.mp4 (4K, 28 MB).
 // ─────────────────────────────────────────────────────────────
-const HERO_VIDEO = '/Holzen/videos/hero5.mp4';
-const HERO_POSTER = '/Holzen/images/hero.png';
+const HERO_IMAGE = '/Holzen/images/hero1-web.jpg';
+const HERO_VIDEO = '/Holzen/videos/hero8-web.mp4';
+const HERO_VIDEO_MOBILE = '/Holzen/videos/hero8-mobile.mp4';
+const IMAGE_MS = 6000; // tiempo que se ve la foto
+const FADE_MS = 1400; // duración del fundido
 // Logo del hero: versión con "coffee" en blanco (el navbar usa holzen-logo.png)
 const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
@@ -19,6 +24,47 @@ const scrollTo = (id: string) => {
 
 const Hero = () => {
   const { t } = useTranslation();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [showVideo, setShowVideo] = useState(false);
+  const [cycle, setCycle] = useState(0); // reinicia el zoom de la foto en cada vuelta
+  const [videoSrc, setVideoSrc] = useState(HERO_VIDEO);
+
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) setVideoSrc(HERO_VIDEO_MOBILE);
+  }, []);
+
+  // Foto → video: tras IMAGE_MS arranca el video desde el inicio y se funde encima
+  useEffect(() => {
+    if (showVideo) return;
+    const timer = window.setTimeout(() => {
+      const v = videoRef.current;
+      if (!v) return;
+      v.currentTime = 0;
+      v.play().then(() => setShowVideo(true)).catch(() => {
+        // reproducción automática bloqueada: se queda la foto
+      });
+    }, IMAGE_MS);
+    return () => window.clearTimeout(timer);
+  }, [showVideo, cycle]);
+
+  // Video → foto: poco antes de terminar, se funde de vuelta a la foto
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onTime = () => {
+      if (showVideo && v.duration && v.duration - v.currentTime < FADE_MS / 1000) {
+        setShowVideo(false);
+        setCycle((c) => c + 1);
+      }
+    };
+    const onEnded = () => v.pause();
+    v.addEventListener('timeupdate', onTime);
+    v.addEventListener('ended', onEnded);
+    return () => {
+      v.removeEventListener('timeupdate', onTime);
+      v.removeEventListener('ended', onEnded);
+    };
+  }, [showVideo]);
 
   return (
     <section
@@ -26,17 +72,33 @@ const Hero = () => {
       className="relative w-full overflow-hidden h-screen min-h-[600px]"
       style={{ background: INK }}
     >
-      {/* Video de fondo en bucle */}
+      <style>{`
+        @keyframes hero-kenburns { from { transform: scale(1.04); } to { transform: scale(1.14); } }
+        @media (prefers-reduced-motion: reduce) { .hero-kenburns { animation: none !important; } }
+      `}</style>
+
+      {/* Foto con zoom lento */}
+      <img
+        key={cycle}
+        src={HERO_IMAGE}
+        alt=""
+        className="hero-kenburns absolute inset-0 w-full h-full object-cover"
+        style={{
+          objectPosition: '62% 15%',
+          animation: `hero-kenburns ${(IMAGE_MS + FADE_MS * 2) / 1000}s ease-out both`,
+        }}
+      />
+
+      {/* Video que se funde sobre la foto */}
       <video
-        src={HERO_VIDEO}
-        poster={HERO_POSTER}
-        autoPlay
+        ref={videoRef}
+        src={videoSrc}
         muted
-        loop
         playsInline
         preload="auto"
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover"
+        style={{ opacity: showVideo ? 1 : 0, transition: `opacity ${FADE_MS}ms ease-in-out` }}
       />
 
       {/* Oscurecido lateral para que el texto lima se lea (como la referencia) */}
