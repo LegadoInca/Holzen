@@ -168,7 +168,9 @@ const Hero = () => {
 
       {/* Contenido: el titular queda centrado en la pantalla; logo arriba y botones abajo */}
       <div ref={contentRef} className="relative z-10 h-full max-w-[1400px] mx-auto px-5 md:px-10 flex items-center">
-        <div className="relative w-full">
+        {/* en móvil este bloque no es "relative": así los botones se anclan abajo del hero */}
+        <div className="w-full md:relative">
+          <div className="relative">
           <img
             src={LOGO}
             alt="Holzen coffee"
@@ -192,8 +194,10 @@ const Hero = () => {
           >
             {highlightTitle(t('hero_subtitle'), t('hero_subtitle_highlight'))}
           </h1>
+          </div>
 
-          <div className="absolute top-full left-0 mt-12 md:mt-14 flex flex-wrap gap-3">
+          {/* móvil: botones abajo, justo encima del texto "Specialty coffee · Peru"; escritorio: debajo del titular */}
+          <div className="absolute left-5 right-5 bottom-14 md:left-0 md:right-auto md:bottom-auto md:top-full md:mt-14 flex flex-wrap gap-3">
             <button
               onClick={() => scrollTo('products')}
               className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide uppercase whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-white"
