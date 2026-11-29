@@ -2,16 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // ─────────────────────────────────────────────────────────────
-// Fondo del hero: dos videos que se alternan con fundido, en ciclo.
-//   hero8 → fundido → hero4 → fundido → hero8 …
-// Los MP4 "-web"/"-mobile" son versiones comprimidas de los originales en 4K.
+// Fondo del hero: video de la productora (hero4) en bucle, sin sonido.
+// Los MP4 "-web"/"-mobile" son versiones comprimidas del original en 4K.
 // ─────────────────────────────────────────────────────────────
-const HERO_VIDEOS = [
-  { web: '/Holzen/videos/hero8-web.mp4', mobile: '/Holzen/videos/hero8-mobile.mp4' },
-  { web: '/Holzen/videos/hero4-web.mp4', mobile: '/Holzen/videos/hero4-mobile.mp4' },
-];
-const HERO_POSTER = '/Holzen/images/hero8-poster.jpg';
-const FADE_MS = 1400; // duración del fundido entre videos
+const HERO_VIDEO = '/Holzen/videos/hero4-web.mp4';
+const HERO_VIDEO_MOBILE = '/Holzen/videos/hero4-mobile.mp4';
+const HERO_POSTER = '/Holzen/images/hero4-poster.jpg';
 // Logo del hero: versión con "coffee" en blanco (el navbar usa holzen-logo.png)
 const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
@@ -91,44 +87,11 @@ const Hero = () => {
     return () => window.removeEventListener('resize', fit);
   }, [i18n.language]);
 
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const [active, setActive] = useState(0);
-  const [mobile, setMobile] = useState(false);
+  const [videoSrc, setVideoSrc] = useState(HERO_VIDEO);
 
   useEffect(() => {
-    setMobile(window.matchMedia('(max-width: 767px)').matches);
+    if (window.matchMedia('(max-width: 767px)').matches) setVideoSrc(HERO_VIDEO_MOBILE);
   }, []);
-
-  // Reproduce el video activo desde el inicio; poco antes de terminar, pasa al siguiente
-  useEffect(() => {
-    const v = videoRefs.current[active];
-    if (!v) return;
-    v.currentTime = 0;
-    v.play().catch(() => {
-      // reproducción automática bloqueada: queda el primer cuadro
-    });
-    // precarga el siguiente
-    const next = videoRefs.current[(active + 1) % HERO_VIDEOS.length];
-    if (next) next.preload = 'auto';
-    const onTime = () => {
-      if (v.duration && v.duration - v.currentTime < FADE_MS / 1000) {
-        v.removeEventListener('timeupdate', onTime);
-        setActive((i) => (i + 1) % HERO_VIDEOS.length);
-      }
-    };
-    v.addEventListener('timeupdate', onTime);
-    return () => v.removeEventListener('timeupdate', onTime);
-  }, [active, mobile]);
-
-  // pausa el video que se acaba de ocultar, cuando termina el fundido
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      videoRefs.current.forEach((v, i) => {
-        if (v && i !== active) v.pause();
-      });
-    }, FADE_MS);
-    return () => window.clearTimeout(t);
-  }, [active]);
 
   return (
     <section
@@ -136,23 +99,19 @@ const Hero = () => {
       className="relative w-full overflow-hidden h-screen min-h-[600px]"
       style={{ background: INK }}
     >
-      {/* Videos que se alternan con fundido */}
-      {HERO_VIDEOS.map((v, i) => (
-        <video
-          key={i}
-          ref={(el) => {
-            videoRefs.current[i] = el;
-          }}
-          src={mobile ? v.mobile : v.web}
-          poster={i === 0 ? HERO_POSTER : undefined}
-          muted
-          playsInline
-          preload={i === 0 ? 'auto' : 'metadata'}
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ opacity: i === active ? 1 : 0, transition: `opacity ${FADE_MS}ms ease-in-out` }}
-        />
-      ))}
+      {/* Video de fondo en bucle */}
+      <video
+        key={videoSrc}
+        src={videoSrc}
+        poster={HERO_POSTER}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
 
       {/* Oscurecido suave: un velo ligero + viñeta suave en los bordes + un poco más a la izquierda (texto) */}
       <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.12)' }} />
@@ -170,12 +129,13 @@ const Hero = () => {
       <div ref={contentRef} className="relative z-10 h-full max-w-[1400px] mx-auto px-5 md:px-10 flex items-center">
         {/* en móvil este bloque no es "relative": así los botones se anclan abajo del hero */}
         <div className="w-full md:relative">
-          <div className="relative">
+          {/* móvil: titular un poco más arriba */}
+          <div className="relative -translate-y-8 md:translate-y-0">
           <img
             src={LOGO}
             alt="Holzen coffee"
             // logo más pequeño que el titular, pero legible; separado hacia arriba
-            className="absolute bottom-full left-0 mb-40 md:mb-14 h-14 md:h-20 w-auto block"
+            className="absolute bottom-full left-0 mb-32 md:mb-9 h-14 md:h-20 w-auto block"
           />
           <h1
             ref={titleRef}
@@ -197,7 +157,7 @@ const Hero = () => {
           </div>
 
           {/* móvil: botones abajo, justo encima del texto "Specialty coffee · Peru"; escritorio: debajo del titular */}
-          <div className="absolute left-5 right-5 bottom-14 md:left-0 md:right-auto md:bottom-auto md:top-full md:mt-14 flex flex-wrap gap-3">
+          <div className="absolute left-5 right-5 bottom-28 md:left-0 md:right-auto md:bottom-auto md:top-full md:mt-14 flex flex-wrap gap-3">
             <button
               onClick={() => scrollTo('products')}
               className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide uppercase whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-white"
@@ -217,7 +177,7 @@ const Hero = () => {
 
         {/* Pie pequeño */}
         <p
-          className="absolute bottom-0 left-5 md:left-10 pb-5 md:pb-6 text-[11px] tracking-[0.18em] uppercase"
+          className="absolute bottom-0 left-5 md:left-10 pb-16 md:pb-6 text-[11px] tracking-[0.18em] uppercase"
           style={{ fontFamily: "'Inter', system-ui, sans-serif", color: LIME, opacity: 0.85 }}
         >
           {t('hero_eyebrow')}
