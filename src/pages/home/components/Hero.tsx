@@ -139,8 +139,8 @@ const Hero = () => {
           />
           <h1
             ref={titleRef}
-            // escritorio: siempre 2 líneas (sin cortes); móvil: baja de línea según el ancho
-            className="whitespace-pre-line md:whitespace-pre"
+            // escritorio: sin cortes de línea y un poco corrido a la derecha; móvil: baja de línea según el ancho
+            className="whitespace-pre-line md:whitespace-pre md:pl-6"
             style={{
               fontFamily: "'Inter', system-ui, sans-serif",
               fontWeight: 600,
