@@ -50,6 +50,15 @@ const en = {
   // frase-botón bajo cada productor (abre su historia); {{name}} = nombre del productor
   farmers_buy_line1: 'By buying this coffee,',
   farmers_buy_line2: 'together we change {{name}}\'s life',
+  // Sección de productores 2 (carrusel estilo póster)
+  prod2_word: 'PRODUCERS',
+  prod2_tag1: 'Single-origin\ncoffee',
+  prod2_tag2: 'Hand\ncultivated',
+  prod2_tag3: 'Sun\ndried',
+  prod2_tag4: 'From Peru\nto the world',
+  prod2_prev: 'Previous',
+  prod2_next: 'Next',
+  prod2_label: 'Producer',
   farmers_desc: 'Real people with stories of struggle, resilience, and purpose. Every cup carries their name.',
   farmers_see_story: 'See story',
   farmers_tap_close: 'Tap to close',

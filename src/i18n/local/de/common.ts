@@ -50,6 +50,15 @@ const de = {
   // frase-botón bajo cada productor (abre su historia); {{name}} = nombre del productor
   farmers_buy_line1: 'Mit dem Kauf dieses Kaffees',
   farmers_buy_line2: 'verändern wir gemeinsam {{name}}s Leben',
+  // Sección de productores 2 (carrusel estilo póster)
+  prod2_word: 'PRODUZENTEN',
+  prod2_tag1: 'Kaffee aus\neinem Ursprung',
+  prod2_tag2: 'Von Hand\nangebaut',
+  prod2_tag3: 'Sonnen-\ngetrocknet',
+  prod2_tag4: 'Aus Peru\nin die Welt',
+  prod2_prev: 'Zurück',
+  prod2_next: 'Weiter',
+  prod2_label: 'Produzent',
   farmers_desc: 'Echte Menschen mit Geschichten von Kampf, Resilienz und Zweck. Jede Tasse trägt ihren Namen.',
   farmers_see_story: 'Geschichte sehen',
   farmers_tap_close: 'Tippen zum Schließen',

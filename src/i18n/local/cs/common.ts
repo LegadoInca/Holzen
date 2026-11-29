@@ -50,6 +50,15 @@ const cs = {
   // frase-botón bajo cada productor (abre su historia); {{name}} = nombre del productor
   farmers_buy_line1: 'Nákupem této kávy',
   farmers_buy_line2: 'společně měníme život {{name}}',
+  // Sección de productores 2 (carrusel estilo póster)
+  prod2_word: 'PRODUCENTI',
+  prod2_tag1: 'Káva z jediného\npůvodu',
+  prod2_tag2: 'Pěstováno\nručně',
+  prod2_tag3: 'Sušeno\nna slunci',
+  prod2_tag4: 'Z Peru\ndo světa',
+  prod2_prev: 'Předchozí',
+  prod2_next: 'Další',
+  prod2_label: 'Producent',
   farmers_desc: 'Skuteční lidé s příběhy boje, odolnosti a účelu. Každý šálek nese jejich jméno.',
   farmers_see_story: 'Zobrazit příběh',
   farmers_tap_close: 'Klepněte pro zavření',
