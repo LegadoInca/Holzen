@@ -45,7 +45,7 @@ const en = {
   manifesto_map_legend: '{{count}} active farmers on the map · Tap a point to learn their story',
 
   // Farmers
-  farmers_eyebrow: 'Together we change the lives of',
+  farmers_eyebrow: 'We change the lives of our',
   farmers_title: 'PRODUCERS',
   farmers_prev: 'Previous',
   farmers_next: 'Next',

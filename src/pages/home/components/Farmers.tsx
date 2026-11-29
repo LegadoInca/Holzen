@@ -18,6 +18,10 @@ const shown = farmers.filter((f) => !HIDDEN.includes(f.name));
 const TITLE_FONT: React.CSSProperties = { display: 'block', fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontSize: '1em', lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: '-0.005em' };
 const TITLE_MINT = '#BDF7B4';
 const TITLE_DEEP = '#0E9F2C';
+// zona en verde profundo: borde CURVO como el de la mancha de la referencia
+const TITLE_CURVE = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='#000' d='M52 0 C53 38 62 62 76 76 C85 85 93 90 100 92 L100 0 Z'/></svg>",
+)}")`;
 
 type FarmersProps = { onAddToCart: (item: Omit<CartItem, 'qty'>) => void };
 
@@ -101,7 +105,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
   const counter = `${String(cur + 1).padStart(2, '0')} / ${String(shown.length).padStart(2, '0')}`;
 
   return (
-    <section id="farmers" className="relative w-full overflow-hidden py-12 md:py-16" style={{ background: '#CFE9F0' }}>
+    <section id="farmers" className="relative w-full overflow-hidden pt-6 pb-6 md:pt-8 md:pb-8" style={{ background: '#CFE9F0' }}>
       <div className="pointer-events-none absolute inset-0"><GradientBackground /></div>
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-10">
         {/* Encabezado */}
@@ -117,18 +121,18 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
           <h2 ref={titleRef} className="relative mx-auto w-full flex justify-center" style={{ lineHeight: 1 }} aria-label={t('farmers_title')}>
             <span className="relative inline-block" aria-hidden="true">
               <span style={{ ...TITLE_FONT, color: TITLE_MINT }}>{t('farmers_title')}</span>
-              <span className="absolute inset-0" style={{ ...TITLE_FONT, color: TITLE_DEEP, clipPath: 'polygon(53% 0, 100% 0, 100% 95%)' }}>
+              <span
+                className="absolute inset-0"
+                style={{ ...TITLE_FONT, color: TITLE_DEEP, WebkitMaskImage: TITLE_CURVE, maskImage: TITLE_CURVE, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}
+              >
                 {t('farmers_title')}
               </span>
             </span>
           </h2>
-          <p className="font-sans text-sm mt-3 max-w-md mx-auto leading-relaxed" style={{ color: 'rgba(13,13,12,0.6)' }}>
-            {t('farmers_desc')}
-          </p>
         </div>
 
         {/* ── Carrusel: uno grande al centro, los demás a los costados ── */}
-        <div className="relative mt-8 md:mt-10 h-[540px] md:h-[640px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
+        <div className="relative -mt-3 md:-mt-6 h-[455px] md:h-[565px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
           {shown.map((farmer, idx) => {
             const n = shown.length;
             let off = (idx - cur + n) % n;
