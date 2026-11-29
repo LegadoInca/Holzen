@@ -79,15 +79,29 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
   };
   const go = (dir: number) => goTo((cur + dir + shown.length) % shown.length);
 
-  // avance automático cada 15 s (se detiene con una ventana abierta)
+  // el temporizador solo corre con la sección a la vista (y empieza de cero al llegar)
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
   useEffect(() => {
-    if (showStory || showCoffee) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      setInView(e.isIntersecting);
+      if (e.isIntersecting) setTick((k) => k + 1);
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // avance automático cada 15 s (se detiene con una ventana abierta o fuera de vista)
+  useEffect(() => {
+    if (showStory || showCoffee || !inView) return;
     const id = window.setTimeout(() => {
       if (!document.hidden) setCur((c) => (c + 1) % shown.length);
       setTick((k) => k + 1);
     }, SLIDE_MS);
     return () => window.clearTimeout(id);
-  }, [cur, tick, showStory, showCoffee]);
+  }, [cur, tick, showStory, showCoffee, inView]);
 
   const openStory = (idx: number) => {
     setCur(idx);
@@ -118,7 +132,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
   const counter = `${String(cur + 1).padStart(2, '0')} / ${String(shown.length).padStart(2, '0')}`;
 
   return (
-    <section id="farmers" className="relative w-full overflow-hidden pt-6 pb-6 md:pt-8 md:pb-8" style={{ background: INK }}>
+    <section id="farmers" ref={sectionRef} className="relative w-full overflow-hidden pt-6 pb-6 md:pt-8 md:pb-8" style={{ background: INK }}>
       {/* Fondo: video del cafetal en bucle + velo oscuro para leer el contenido */}
       <video
         key={bgSrc}
@@ -157,7 +171,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
         </div>
 
         {/* ── Carrusel: uno grande al centro, los demás a los costados ── */}
-        <div className="relative -mt-6 md:-mt-16 h-[400px] md:h-[490px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
+        <div className="relative -mt-6 md:-mt-16 h-[345px] md:h-[420px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
           {shown.map((farmer, idx) => {
             const n = shown.length;
             let off = (idx - cur + n) % n;
@@ -187,7 +201,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                 >
                   <div
                     className="relative overflow-hidden rounded-xl"
-                    style={{ aspectRatio: '4 / 5', background: '#d9d6cc', boxShadow: center ? '0 18px 40px rgba(0,0,0,0.45)' : 'none' }}
+                    style={{ aspectRatio: '1 / 1', background: '#d9d6cc', boxShadow: center ? '0 18px 40px rgba(0,0,0,0.45)' : 'none' }}
                   >
                     <img
                       src={farmer.image}
@@ -269,7 +283,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
               className="relative h-1.5 w-10 rounded-full overflow-hidden cursor-pointer"
               style={{ background: 'rgba(255,255,255,0.3)' }}
             >
-              {i === cur && (
+              {i === cur && inView && (
                 <span key={tick} className="absolute inset-0 origin-left" style={{ background: GREEN, animation: `farmers-progress ${SLIDE_MS}ms linear both` }} />
               )}
             </button>

@@ -131,17 +131,30 @@ const Manifesto = () => {
   // }, [tabs.length]);
 
   
+  const [bgSrc, setBgSrc] = useState('/Holzen/videos/hero8-web.mp4');
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) setBgSrc('/Holzen/videos/hero8-mobile.mp4');
+  }, []);
+
   return (
     <section id="manifesto" ref={sectionRef} className="relative bg-coffee-900 py-16 px-6 overflow-hidden">
+      {/* Fondo: video hero8 (granos) en bucle; oscurecido intermedio, más fuerte en los bordes */}
       <video
+        key={bgSrc}
         autoPlay
         muted
         loop
         playsInline
-        className="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none"
-        src="/Holzen/videos/hero5.mp4"
+        preload="metadata"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        src={bgSrc}
       />
-      <div className="absolute inset-0 bg-coffee-900/45 pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none" style={{ background: 'rgba(15,5,0,0.28)' }} />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(ellipse 80% 75% at 50% 50%, rgba(15,5,0,0) 35%, rgba(15,5,0,0.6) 100%)' }}
+      />
       <div className="relative z-10 max-w-6xl mx-auto grid lg:grid-cols-3 gap-10 items-start">
 
         {/* LEFT */}

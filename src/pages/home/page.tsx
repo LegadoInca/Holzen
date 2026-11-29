@@ -65,8 +65,8 @@ const HomePage = () => {
         onOpenCart={() => { setCartOpen(true); setToastItem(null); }}
       />
       <Hero />
-      <Farmers onAddToCart={handleAddToCart} />
       <Manifesto />
+      <Farmers onAddToCart={handleAddToCart} />
       <ImpactSlider />
       <Products onAddToCart={handleAddToCart} />
       <Reviews />
