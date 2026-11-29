@@ -46,7 +46,9 @@ const en = {
 
   // Farmers
   farmers_eyebrow: 'Together we change the lives of',
-  farmers_title: 'Our Farmers',
+  farmers_title: 'PRODUCERS',
+  farmers_prev: 'Previous',
+  farmers_next: 'Next',
   // botones bajo cada productor (historia / producto)
   farmers_btn_story: 'Discover their story',
   farmers_btn_coffee: 'I want to drink their coffee',

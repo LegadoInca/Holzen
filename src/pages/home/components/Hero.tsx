@@ -2,13 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // ─────────────────────────────────────────────────────────────
-// Fondo del hero: video del cafetal en bucle, sin sonido (web y móvil).
-// Versiones comprimidas del original 4K (el final se funde con el inicio
-// para que el bucle no salte). Para cambiarlo, reemplaza estos archivos.
+// Fondo del hero: video de la productora (hero4) en bucle, sin sonido (web y móvil).
+// Versiones comprimidas del original 4K. (También está hero-cafetal-*.mp4 por si se quiere volver.)
 // ─────────────────────────────────────────────────────────────
-const HERO_VIDEO = '/Holzen/videos/hero-cafetal-web.mp4';
-const HERO_VIDEO_MOBILE = '/Holzen/videos/hero-cafetal-mobile.mp4';
-const HERO_POSTER = '/Holzen/images/hero-cafetal-poster.jpg';
+const HERO_VIDEO = '/Holzen/videos/hero4-web.mp4';
+const HERO_VIDEO_MOBILE = '/Holzen/videos/hero4-mobile.mp4';
+const HERO_POSTER = '/Holzen/images/hero4-poster.jpg';
 // Logo del hero: versión con "coffee" en blanco (el navbar usa holzen-logo.png)
 const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 

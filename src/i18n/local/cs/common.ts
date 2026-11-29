@@ -46,7 +46,9 @@ const cs = {
 
   // Farmers
   farmers_eyebrow: 'Společně měníme životy',
-  farmers_title: 'Naši Farmáři',
+  farmers_title: 'PRODUCENTI',
+  farmers_prev: 'Předchozí',
+  farmers_next: 'Další',
   // botones bajo cada productor (historia / producto)
   farmers_btn_story: 'Poznejte jejich příběh',
   farmers_btn_coffee: 'Chci pít jejich kávu',
