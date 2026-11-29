@@ -1,5 +1,5 @@
 import { GradientBackground } from '@/components/ui/jade-sky';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { farmers } from '../../../mocks/holzen';
 import MapWithPins from './MapWithPins';
@@ -38,6 +38,30 @@ const GREEN_BRUSH = (() => {
 
 const Farmers = () => {
   const { t } = useTranslation();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  // El título va siempre en una línea: si no cabe en su columna, la letra se reduce lo justo
+  useLayoutEffect(() => {
+    const h2 = titleRef.current;
+    const span = h2?.querySelector('span');
+    if (!h2 || !span) return;
+    const fit = () => {
+      h2.style.removeProperty('font-size');
+      const avail = h2.clientWidth;
+      const w = span.getBoundingClientRect().width;
+      if (w > avail) h2.style.fontSize = `${(parseFloat(getComputedStyle(h2).fontSize) * avail * 0.97) / w}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(h2.parentElement ?? h2);
+    const mo = new MutationObserver(fit);
+    mo.observe(span, { childList: true, characterData: true, subtree: true });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, []);
   const [cur, setCur] = useState(0);
   const [showStory, setShowStory] = useState(false);
 
@@ -82,7 +106,8 @@ const Farmers = () => {
                 <span className="inline-block w-2 h-2 rounded-full" style={{ background: '#BBDA1F' }} />
                 {t('farmers_eyebrow')}
               </p>
-              <h2 className="text-5xl md:text-7xl" style={{ lineHeight: 1.15 }}>
+              {/* siempre en una sola línea: la letra se ajusta al ancho disponible */}
+              <h2 ref={titleRef} className="whitespace-nowrap text-[min(3rem,10.5vw)] md:text-[min(4.5rem,5vw)]" style={{ lineHeight: 1.15 }}>
                 {/* cursiva blanca sobre un resaltador verde (verde de "holzen") en degradado */}
                 <span
                   style={{
@@ -122,10 +147,17 @@ const Farmers = () => {
                       }}
                     >
                       <button
-                        onClick={() => select(idx)}
+                        onClick={() => openStory(idx)}
                         className="block w-full text-left cursor-pointer group flex-1"
                         aria-pressed={selected}
+                        aria-label={`${farmer.name} — ${t('farmers_know_story')}`}
                       >
+                        <p
+                          className="mb-2 text-[15px] leading-tight"
+                          style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, color: INK }}
+                        >
+                          {farmer.name.split(' ')[0]}
+                        </p>
                         <div
                           className="relative overflow-hidden rounded-md"
                           style={{
@@ -143,41 +175,6 @@ const Farmers = () => {
                           />
                         </div>
 
-                        <div className="mt-3">
-                          <p
-                            className="text-[15px] leading-tight"
-                            style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, color: INK }}
-                          >
-                            {farmer.name}
-                          </p>
-                          <p
-                            className="mt-1 text-[10px] tracking-[0.14em] uppercase font-sans"
-                            style={{ color: 'rgba(13,13,12,0.5)' }}
-                          >
-                            {farmer.tag}
-                          </p>
-                          <p className="mt-1 text-xs font-sans leading-snug" style={{ color: 'rgba(13,13,12,0.62)' }}>
-                            <span style={{ fontWeight: 700, color: INK }}>{t(`prod_${farmer.id}_stat`)}</span> {t(`prod_${farmer.id}_statlabel`)}
-                          </p>
-                        </div>
-                      </button>
-
-                      {/* Botón verde del logo */}
-                      <button
-                        onClick={() => openStory(idx)}
-                        className="relative overflow-hidden mt-3 w-full flex-shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold cursor-pointer whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
-                        style={{
-                          background: GREEN,
-                          color: INK,
-                          fontFamily: "'Inter', system-ui, sans-serif",
-                          boxShadow: '0 6px 16px rgba(38,226,55,0.38)',
-                        }}
-                      >
-                        <span className="relative z-10 inline-flex items-center gap-1.5">
-                          {t('farmers_know_story')}
-                          <i className="ri-arrow-right-up-line" />
-                        </span>
-                        <span className="absolute top-0 bottom-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/45 to-transparent" />
                       </button>
                     </div>
                   );
