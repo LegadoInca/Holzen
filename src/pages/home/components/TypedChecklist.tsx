@@ -54,19 +54,19 @@ export default function TypedChecklist({ items, color = '#FF1A1A', runKey, class
         const checked = done || (typing && chars >= text.length);
         return (
           <li key={i} className="flex items-center gap-3" aria-hidden="true">
-            {/* casilla con check que se dibuja */}
-            <svg width="24" height="24" viewBox="0 0 24 24" className="flex-shrink-0">
-              <rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke={color} strokeWidth="2.4" />
+            {/* círculo con un check grueso que se dibuja y sobresale del círculo */}
+            <svg width="30" height="30" viewBox="0 0 30 30" className="flex-shrink-0 overflow-visible">
+              <circle cx="13" cy="16" r="10.5" fill="none" stroke={color} strokeWidth="2.4" />
               <path
-                d="M7 12.5 L10.5 16 L17.5 8.5"
+                d="M7.5 15.5 L12.5 21 L27 4"
                 fill="none"
                 stroke={color}
-                strokeWidth="2.8"
+                strokeWidth="4.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 pathLength={1}
                 strokeDasharray="1"
-                style={{ strokeDashoffset: checked ? 0 : 1, transition: 'stroke-dashoffset 0.35s ease-out' }}
+                style={{ strokeDashoffset: checked ? 0 : 1, transition: 'stroke-dashoffset 0.4s ease-out' }}
               />
             </svg>
             <span
