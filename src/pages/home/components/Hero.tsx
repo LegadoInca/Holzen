@@ -121,16 +121,16 @@ const Hero = () => {
               <img
                 src={LOGO}
                 alt="Holzen coffee"
-                // 2 pt (≈2.7 px) más pequeño que el original (96 / 144 px)
-                className="h-[calc(6rem-2.67px)] md:h-[calc(9rem-2.67px)] w-auto block mb-6 md:mb-8"
+                // logo más pequeño que el titular, pero legible
+                className="h-14 md:h-20 w-auto block mb-4 md:mb-6"
               />
               <h1
                 className="whitespace-pre-line"
                 style={{
                   fontFamily: "'Inter', system-ui, sans-serif",
                   fontWeight: 600,
-                  // 3 pt (4 px) más grande que la versión anterior
-                  fontSize: 'clamp(calc(1.5rem + 1.33px), calc(3.4vw + 1.33px), calc(2.85rem + 1.33px))',
+                  // +1 pt respecto a la versión anterior
+                  fontSize: 'clamp(calc(1.5rem + 2.67px), calc(3.4vw + 2.67px), calc(2.85rem + 2.67px))',
                   lineHeight: 1.03,
                   letterSpacing: '-0.025em',
                   color: ORANGE,
