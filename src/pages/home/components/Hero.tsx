@@ -128,13 +128,13 @@ const Hero = () => {
       <div ref={contentRef} className="relative z-10 h-full max-w-[1400px] mx-auto px-5 md:px-10 flex items-center">
         {/* en móvil este bloque no es "relative": así los botones se anclan abajo del hero */}
         <div className="w-full md:relative">
-          {/* móvil: titular más arriba (el logo compensa con menos margen y no se mueve) */}
-          <div className="relative -translate-y-16 md:translate-y-0">
+          {/* móvil: titular centrado en el hero (el logo compensa con su margen y no se mueve) */}
+          <div className="relative md:translate-y-0">
           <img
             src={LOGO}
             alt="Holzen coffee"
             // logo más pequeño que el titular, pero legible; separado hacia arriba
-            className="absolute bottom-full left-0 mb-12 md:mb-9 h-14 md:h-20 w-auto block"
+            className="absolute bottom-full left-0 mb-28 md:mb-9 h-14 md:h-20 w-auto block"
           />
           <h1
             ref={titleRef}
