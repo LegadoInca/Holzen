@@ -17,10 +17,20 @@ const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
 const LIME = '#BBDA1F';
 const GREEN = '#26E237'; // verde de la palabra "holzen" del logo (botones)
-const ORANGE = '#FF1A1A'; // rojo vivo/eléctrico de la frase resaltada del titular
+// Resaltador tipo "brochazo" detrás de la frase destacada: naranja #F52E01 con
+// degradado y bordes irregulares a la derecha (SVG como fondo, se estira al texto).
+const HIGHLIGHT_BRUSH = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'>
+    <defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='0'>
+      <stop offset='0' stop-color='#FF8A00'/><stop offset='0.55' stop-color='#F52E01'/><stop offset='1' stop-color='#E5300A'/>
+    </linearGradient></defs>
+    <path fill='url(#g)' d='M3 16 Q70 7 150 11 T300 9 L334 7 L362 13 L344 19 L394 21 L358 29 L399 37 L350 43 L392 52 L349 59 L397 68 L343 75 L376 84 L332 90 Q210 95 120 92 T5 87 Q0 52 3 16 Z'/>
+    <path fill='#F52E01' d='M300 24 L384 27 L330 31 Z M296 64 L388 63 L336 68 Z M310 46 L372 47 L320 50 Z'/>
+  </svg>`,
+)}")`;
 const INK = '#0D0D0C';
 
-// Resalta en rojo vivo y letra cursiva la parte indicada del titular (p. ej. "second chance")
+// Resalta con cursiva y resaltador naranja la parte indicada del titular (p. ej. "second chance")
 const highlightTitle = (text: string, highlight: string) => {
   const i = highlight ? text.indexOf(highlight) : -1;
   if (i < 0) return text;
@@ -28,13 +38,19 @@ const highlightTitle = (text: string, highlight: string) => {
     <>
       {text.slice(0, i)}
       <span
+        className="md:whitespace-nowrap"
         style={{
-          color: ORANGE,
           fontFamily: "'Dancing Script', cursive",
           fontWeight: 700,
-          fontSize: '1.22em',
+          fontSize: '1.06em',
           letterSpacing: 0,
-          lineHeight: 0.9,
+          lineHeight: 1.05,
+          padding: '0 0.42em 0.04em 0.18em',
+          backgroundImage: HIGHLIGHT_BRUSH,
+          backgroundSize: '100% 100%',
+          backgroundRepeat: 'no-repeat',
+          WebkitBoxDecorationBreak: 'clone',
+          boxDecorationBreak: 'clone',
         }}
       >
         {highlight}
@@ -130,7 +146,7 @@ const Hero = () => {
         <div className="flex-1 flex items-center pt-[10vh]">
           <div className="w-full flex flex-col md:flex-row md:items-end md:justify-between gap-8 md:gap-12">
             {/* Titular + botones */}
-            <div className="max-w-3xl">
+            <div className="max-w-[94vw]">
               <img
                 src={LOGO}
                 alt="Holzen coffee"
@@ -143,7 +159,8 @@ const Hero = () => {
                   fontFamily: "'Inter', system-ui, sans-serif",
                   fontWeight: 600,
                   // +2 pt respecto a la versión anterior
-                  fontSize: 'clamp(calc(1.5rem + 5.33px), calc(3.4vw + 5.33px), calc(2.85rem + 5.33px))',
+                  // el doble que la versión anterior (en móvil se limita para que no se corten palabras)
+                  fontSize: 'clamp(2.4rem, calc(6.8vw + 10.67px), calc(5.7rem + 10.67px))',
                   lineHeight: 1.03,
                   letterSpacing: '-0.025em',
                   color: '#FFFFFF',

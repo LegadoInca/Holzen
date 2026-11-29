@@ -8,9 +8,9 @@ const de = {
 
   // Hero
   hero_eyebrow: 'Spezialitätenkaffee · Peru',
-  hero_subtitle: 'Das ist nicht nur Kaffee,\nEs ist eine zweite Chance',
-  // parte del titular que va en rojo y letra cursiva (debe coincidir con el texto de hero_subtitle)
-  hero_subtitle_highlight: 'zweite Chance',
+  hero_subtitle: 'Das ist nicht nur Kaffee,\nEs ist eine Zweite Chance',
+  // parte del titular que va en cursiva con resaltador naranja (debe coincidir con el texto de hero_subtitle)
+  hero_subtitle_highlight: 'Zweite Chance',
   hero_cta_primary: 'WIRKUNG ERZIELEN',
   hero_cta_secondary: 'Unsere Bauern',
 
