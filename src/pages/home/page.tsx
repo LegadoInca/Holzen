@@ -8,7 +8,6 @@ import Products from './components/Products';
 import ImpactSlider from './components/ImpactSlider';
 import Reviews from './components/Reviews';
 import Farmers from './components/Farmers';
-import Farmers2 from './components/Farmers2';
 import ProcessSection from './components/ProcessSection';
 import ContactSection from './components/ContactSection';
 import SiteFooter from './components/SiteFooter';
@@ -66,8 +65,7 @@ const HomePage = () => {
         onOpenCart={() => { setCartOpen(true); setToastItem(null); }}
       />
       <Hero />
-      <Farmers />
-      <Farmers2 />
+      <Farmers onAddToCart={handleAddToCart} />
       <Manifesto />
       <ImpactSlider />
       <Products onAddToCart={handleAddToCart} />

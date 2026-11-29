@@ -1,7 +1,8 @@
 import { GradientBackground } from '@/components/ui/jade-sky';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { farmers } from '../../../mocks/holzen';
+import { farmers, products } from '../../../mocks/holzen';
+import { CartItem } from '../types';
 import MapWithPins from './MapWithPins';
 import { fmtAlt } from '../../../i18n/helpers';
 
@@ -36,7 +37,12 @@ const GREEN_BRUSH = (() => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
 
-const Farmers = () => {
+type FarmersProps = { onAddToCart: (item: Omit<CartItem, 'qty'>) => void };
+
+// etiquetas de especificaciones (en el mock vienen en español)
+const SPEC_KEYS: Record<string, string> = { Variedad: 'spec_variety', Proceso: 'spec_process', Altitud: 'spec_altitude', Humedad: 'spec_humidity' };
+
+const Farmers = ({ onAddToCart }: FarmersProps) => {
   const { t } = useTranslation();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -62,39 +68,10 @@ const Farmers = () => {
       mo.disconnect();
     };
   }, []);
-  const gridRef = useRef<HTMLDivElement>(null);
-
-  // Las frases-botón van en 2 líneas: si no caben en el ancho de la tarjeta, la letra
-  // se reduce (mínimo 9 px); si aun así no caben, se permite un salto de línea extra.
-  useLayoutEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    const fit = () => {
-      grid.querySelectorAll<HTMLElement>('[data-buy]').forEach((el) => {
-        el.style.removeProperty('font-size');
-        el.style.whiteSpace = 'nowrap';
-        // offsetWidth: sin el scale() de la tarjeta seleccionada
-        const avail = el.parentElement!.offsetWidth;
-        const w = el.offsetWidth;
-        if (w <= avail) return;
-        const fs = (parseFloat(getComputedStyle(el).fontSize) * avail * 0.98) / w;
-        el.style.fontSize = `${Math.max(fs, 9)}px`;
-        if (fs < 9) el.style.whiteSpace = 'normal';
-      });
-    };
-    fit();
-    document.fonts?.ready.then(fit);
-    const ro = new ResizeObserver(fit);
-    ro.observe(grid);
-    const mo = new MutationObserver(fit);
-    mo.observe(grid, { childList: true, characterData: true, subtree: true });
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-    };
-  }, []);
   const [cur, setCur] = useState(0);
   const [showStory, setShowStory] = useState(false);
+  const [showCoffee, setShowCoffee] = useState(false);
+  const [added, setAdded] = useState(false);
 
   const select = (idx: number) => {
     setCur(idx);
@@ -102,7 +79,14 @@ const Farmers = () => {
   };
   const openStory = (idx: number) => {
     setCur(idx);
+    setShowCoffee(false);
     setShowStory(true);
+  };
+  const openCoffee = (idx: number) => {
+    setCur(idx);
+    setShowStory(false);
+    setAdded(false);
+    setShowCoffee(true);
   };
   const selectByName = (name: string) => {
     const idx = shown.findIndex((f) => f.name === name);
@@ -111,15 +95,19 @@ const Farmers = () => {
 
   // Esc cierra la historia
   useEffect(() => {
-    if (!showStory) return;
+    if (!showStory && !showCoffee) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowStory(false);
+      if (e.key === 'Escape') {
+        setShowStory(false);
+        setShowCoffee(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showStory]);
+  }, [showStory, showCoffee]);
 
   const f = shown[cur];
+  const product = products.find((p) => p.producerId === f.id);
   const counter = `${String(cur + 1).padStart(2, '0')} / ${String(shown.length).padStart(2, '0')}`;
 
   return (
@@ -164,7 +152,7 @@ const Farmers = () => {
 
             <div className="relative">
               {/* Grilla 2 × 2 */}
-              <div ref={gridRef} className={`grid grid-cols-2 gap-x-4 md:gap-x-6 gap-y-9 transition-opacity duration-300 ${showStory ? 'md:opacity-0 md:pointer-events-none' : ''}`}>
+              <div className={`grid grid-cols-2 gap-x-4 md:gap-x-6 gap-y-9 transition-opacity duration-300 ${showStory || showCoffee ? 'md:opacity-0 md:pointer-events-none' : ''}`}>
                 {shown.map((farmer, idx) => {
                   const selected = idx === cur;
                   return (
@@ -207,33 +195,26 @@ const Farmers = () => {
                         </div>
                       </button>
 
-                      {/* Abre la historia: frase en 2 líneas sobre un resaltador verde */}
-                      <span
-                        data-buy
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => openStory(idx)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            openStory(idx);
-                          }
-                        }}
-                        className="mt-3 self-start whitespace-nowrap cursor-pointer text-[11px] md:text-[13px] leading-snug transition-transform duration-200 hover:-translate-y-0.5"
-                        style={{
-                          fontFamily: "'Inter', system-ui, sans-serif",
-                          fontWeight: 600,
-                          color: INK,
-                          padding: '0.45em 1.2em 0.5em 0.6em',
-                          backgroundImage: GREEN_BRUSH,
-                          backgroundSize: '100% 100%',
-                          backgroundRepeat: 'no-repeat',
-                        }}
-                      >
-                        {t('farmers_buy_line1')}
-                        <br />
-                        {t('farmers_buy_line2', { name: farmer.name.split(' ')[0] })}
-                      </span>
+                      {/* Dos botones: su historia / su café (unifica productores y catálogo) */}
+                      <div className="mt-3 flex flex-col gap-2">
+                        <button
+                          onClick={() => openStory(idx)}
+                          className="w-full rounded-full px-3 py-2 text-[11px] md:text-xs font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
+                          style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: 'rgba(255,255,255,0.55)', border: `1.5px solid ${INK}` }}
+                        >
+                          {t('farmers_btn_story')}
+                        </button>
+                        {products.some((p) => p.producerId === farmer.id) && (
+                          <button
+                            onClick={() => openCoffee(idx)}
+                            className="relative overflow-hidden w-full rounded-full px-3 py-2 text-[11px] md:text-xs font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
+                            style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: GREEN, boxShadow: '0 6px 16px rgba(38,226,55,0.38)' }}
+                          >
+                            <span className="relative z-10">{t('farmers_btn_coffee')}</span>
+                            <span className="absolute top-0 bottom-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -241,7 +222,7 @@ const Farmers = () => {
 
               {/* Historia del productor (se abre con el botón verde) */}
               <div
-                className="fixed inset-0 z-[70] md:absolute md:inset-0 md:z-30 p-3 md:p-0 flex items-center justify-center bg-black/50 md:bg-transparent"
+                className="fixed inset-0 z-[70] md:absolute md:inset-0 md:z-30 p-3 pt-24 md:p-0 flex items-center justify-center bg-black/50 md:bg-transparent"
                 style={{
                   opacity: showStory ? 1 : 0,
                   pointerEvents: showStory ? 'auto' : 'none',
@@ -319,11 +300,106 @@ const Farmers = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Ficha del café del productor (se abre con "Quiero beber su café") */}
+              {product && (
+                <div
+                  className="fixed inset-0 z-[70] md:absolute md:inset-0 md:z-30 p-3 pt-24 md:p-0 flex items-center md:items-start justify-center bg-black/50 md:bg-transparent"
+                  style={{ opacity: showCoffee ? 1 : 0, pointerEvents: showCoffee ? 'auto' : 'none', transition: 'opacity 0.3s ease' }}
+                  onClick={() => setShowCoffee(false)}
+                >
+                  <div
+                    className="w-full max-h-full overflow-y-auto rounded-2xl"
+                    style={{
+                      background: '#F7F4EA',
+                      border: '1px solid rgba(13,13,12,0.10)',
+                      boxShadow: '0 24px 60px rgba(13,13,12,0.25)',
+                      transform: showCoffee ? 'translateY(0) scale(1)' : 'translateY(14px) scale(0.98)',
+                      transition: 'transform 0.35s cubic-bezier(0.2,0.8,0.2,1)',
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="grid md:grid-cols-[220px_1fr] gap-5 md:gap-7 p-5 md:p-7">
+                      <div className="relative overflow-hidden rounded-xl w-full max-w-[260px] md:max-w-none mx-auto md:mx-0" style={{ aspectRatio: '4 / 5', background: '#d9d6cc' }}>
+                        <img src={product.image} alt={t(`detail_${product.id}`)} className="absolute inset-0 w-full h-full object-cover" />
+                      </div>
+
+                      <div className="flex flex-col">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[10px] tracking-[0.18em] uppercase font-sans font-semibold px-3 py-1.5 rounded-full" style={{ background: INK, color: GREEN }}>
+                            {t(`ptag_${product.id}`)}
+                          </span>
+                          <span className="text-xs font-sans" style={{ color: 'rgba(13,13,12,0.6)' }}>
+                            <span style={{ color: '#F5C84B' }}>★</span> {product.rating.toFixed(1)}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 text-2xl md:text-3xl" style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, letterSpacing: '-0.02em', color: INK, lineHeight: 1.1 }}>
+                          {product.overlayName}
+                        </h3>
+                        <p className="mt-1 text-sm font-sans font-semibold" style={{ color: 'rgba(13,13,12,0.75)' }}>{t(`detail_${product.id}`)}</p>
+                        <p className="mt-1 text-[11px] tracking-[0.14em] uppercase font-sans" style={{ color: 'rgba(13,13,12,0.5)' }}>
+                          {t('farmers_producer')}: {f.name} · {fmtAlt(product.overlayOrigin, t)}
+                        </p>
+
+                        <p className="mt-4 text-[10px] tracking-[0.2em] uppercase font-sans font-semibold" style={{ color: 'rgba(13,13,12,0.5)' }}>{t('farmers_notes')}</p>
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {t(`notes_${product.id}`).split(' · ').map((note) => (
+                            <span key={note} className="text-[11px] font-sans px-2.5 py-1 rounded-full" style={{ color: INK, border: '1px solid rgba(13,13,12,0.18)' }}>
+                              {note}
+                            </span>
+                          ))}
+                        </div>
+
+                        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
+                          {product.specs.filter((sp) => sp.label !== 'Precio').map((sp) => (
+                            <div key={sp.label} className="border-b pb-1.5" style={{ borderColor: 'rgba(13,13,12,0.1)' }}>
+                              <dt className="text-[10px] tracking-[0.14em] uppercase font-sans" style={{ color: 'rgba(13,13,12,0.5)' }}>{t(SPEC_KEYS[sp.label] ?? sp.label)}</dt>
+                              <dd className="text-sm font-sans font-semibold" style={{ color: INK }}>{fmtAlt(sp.value, t)}</dd>
+                            </div>
+                          ))}
+                        </dl>
+
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[10px] tracking-[0.2em] uppercase font-sans" style={{ color: 'rgba(13,13,12,0.5)' }}>{t('farmers_price')}</p>
+                            <p className="text-2xl font-bold" style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK }}>{product.priceLabel}</p>
+                          </div>
+                          <button
+                            onClick={() => {
+                              onAddToCart({
+                                id: product.id,
+                                name: t(`detail_${product.id}`),
+                                priceLabel: product.priceLabel,
+                                priceNum: product.priceNum,
+                                image: product.image,
+                              });
+                              setAdded(true);
+                            }}
+                            className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
+                            style={{ fontFamily: "'Inter', system-ui, sans-serif", background: added ? INK : GREEN, color: added ? GREEN : INK, boxShadow: '0 8px 20px rgba(38,226,55,0.35)' }}
+                          >
+                            {added ? `✓ ${t('farmers_added')}` : t('farmers_add_cart')}
+                          </button>
+                        </div>
+
+                        <button
+                          onClick={() => setShowCoffee(false)}
+                          className="mt-5 self-start text-[10px] tracking-[0.2em] uppercase font-sans font-semibold cursor-pointer hover:opacity-60 transition-opacity"
+                          style={{ color: 'rgba(13,13,12,0.6)' }}
+                        >
+                          ✕ {t('farmers_close')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
           {/* ───────── Columna derecha: mapa (misma posición de siempre) ───────── */}
-          <div className="flex flex-col gap-3 items-center lg:pt-32 lg:pl-16">
+          <div className="flex flex-col gap-3 items-center lg:pt-12 lg:pl-16">
             <div
               className="inline-flex items-center gap-2 px-5 py-2 rounded-full font-sans text-xs font-semibold tracking-[0.2em] uppercase cursor-default select-none"
               style={{ background: INK, color: '#BBDA1F' }}
