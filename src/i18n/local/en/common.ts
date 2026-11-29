@@ -47,6 +47,9 @@ const en = {
   // Farmers
   farmers_eyebrow: 'Behind every bean',
   farmers_title: 'Our Farmers',
+  // frase-botón bajo cada productor (abre su historia); {{name}} = nombre del productor
+  farmers_buy_line1: 'By buying this coffee,',
+  farmers_buy_line2: 'together we change {{name}}\'s life',
   farmers_desc: 'Real people with stories of struggle, resilience, and purpose. Every cup carries their name.',
   farmers_see_story: 'See story',
   farmers_tap_close: 'Tap to close',

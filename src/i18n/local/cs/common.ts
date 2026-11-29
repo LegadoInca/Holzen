@@ -47,6 +47,9 @@ const cs = {
   // Farmers
   farmers_eyebrow: 'Za každým zrnem',
   farmers_title: 'Naši Farmáři',
+  // frase-botón bajo cada productor (abre su historia); {{name}} = nombre del productor
+  farmers_buy_line1: 'Nákupem této kávy',
+  farmers_buy_line2: 'společně měníme život {{name}}',
   farmers_desc: 'Skuteční lidé s příběhy boje, odolnosti a účelu. Každý šálek nese jejich jméno.',
   farmers_see_story: 'Zobrazit příběh',
   farmers_tap_close: 'Klepněte pro zavření',

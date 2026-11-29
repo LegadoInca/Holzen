@@ -47,6 +47,9 @@ const es = {
   // Farmers
   farmers_eyebrow: 'Detrás de cada grano',
   farmers_title: 'Nuestros Productores',
+  // frase-botón bajo cada productor (abre su historia); {{name}} = nombre del productor
+  farmers_buy_line1: 'Comprando este café,',
+  farmers_buy_line2: 'cambiamos juntos la vida de {{name}}',
   farmers_desc: 'Personas reales con historias de lucha, resiliencia y propósito. Cada taza lleva su nombre.',
   farmers_see_story: 'Ver historia',
   farmers_tap_close: 'Toca para cerrar',

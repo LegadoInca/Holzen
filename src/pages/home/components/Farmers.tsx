@@ -62,6 +62,37 @@ const Farmers = () => {
       mo.disconnect();
     };
   }, []);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  // Las frases-botón van en 2 líneas: si no caben en el ancho de la tarjeta, la letra
+  // se reduce (mínimo 9 px); si aun así no caben, se permite un salto de línea extra.
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const fit = () => {
+      grid.querySelectorAll<HTMLElement>('[data-buy]').forEach((el) => {
+        el.style.removeProperty('font-size');
+        el.style.whiteSpace = 'nowrap';
+        // offsetWidth: sin el scale() de la tarjeta seleccionada
+        const avail = el.parentElement!.offsetWidth;
+        const w = el.offsetWidth;
+        if (w <= avail) return;
+        const fs = (parseFloat(getComputedStyle(el).fontSize) * avail * 0.98) / w;
+        el.style.fontSize = `${Math.max(fs, 9)}px`;
+        if (fs < 9) el.style.whiteSpace = 'normal';
+      });
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(grid);
+    const mo = new MutationObserver(fit);
+    mo.observe(grid, { childList: true, characterData: true, subtree: true });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, []);
   const [cur, setCur] = useState(0);
   const [showStory, setShowStory] = useState(false);
 
@@ -132,8 +163,8 @@ const Farmers = () => {
             </div>
 
             <div className="relative">
-              {/* Grilla 3 arriba + 3 abajo */}
-              <div className={`grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-9 transition-opacity duration-300 ${showStory ? 'md:opacity-0 md:pointer-events-none' : ''}`}>
+              {/* Grilla 2 × 2 */}
+              <div ref={gridRef} className={`grid grid-cols-2 gap-x-4 md:gap-x-6 gap-y-9 transition-opacity duration-300 ${showStory ? 'md:opacity-0 md:pointer-events-none' : ''}`}>
                 {shown.map((farmer, idx) => {
                   const selected = idx === cur;
                   return (
@@ -146,11 +177,11 @@ const Farmers = () => {
                         transition: 'transform 0.35s cubic-bezier(0.2,0.8,0.2,1)',
                       }}
                     >
+                      {/* la foto solo selecciona al productor (resalta su punto en el mapa) */}
                       <button
-                        onClick={() => openStory(idx)}
+                        onClick={() => select(idx)}
                         className="block w-full text-left cursor-pointer group flex-1"
                         aria-pressed={selected}
-                        aria-label={`${farmer.name} — ${t('farmers_know_story')}`}
                       >
                         <p
                           className="mb-2 text-[15px] leading-tight"
@@ -174,8 +205,35 @@ const Farmers = () => {
                             style={{ filter: 'grayscale(1) contrast(1.05)' }}
                           />
                         </div>
-
                       </button>
+
+                      {/* Abre la historia: frase en 2 líneas sobre un resaltador verde */}
+                      <span
+                        data-buy
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openStory(idx)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            openStory(idx);
+                          }
+                        }}
+                        className="mt-3 self-start whitespace-nowrap cursor-pointer text-[11px] md:text-[13px] leading-snug transition-transform duration-200 hover:-translate-y-0.5"
+                        style={{
+                          fontFamily: "'Inter', system-ui, sans-serif",
+                          fontWeight: 600,
+                          color: INK,
+                          padding: '0.45em 1.2em 0.5em 0.6em',
+                          backgroundImage: GREEN_BRUSH,
+                          backgroundSize: '100% 100%',
+                          backgroundRepeat: 'no-repeat',
+                        }}
+                      >
+                        {t('farmers_buy_line1')}
+                        <br />
+                        {t('farmers_buy_line2', { name: farmer.name.split(' ')[0] })}
+                      </span>
                     </div>
                   );
                 })}
