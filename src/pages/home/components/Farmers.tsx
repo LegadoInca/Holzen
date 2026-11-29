@@ -1,4 +1,3 @@
-import { GradientBackground } from '@/components/ui/jade-sky';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { farmers, products } from '../../../mocks/holzen';
@@ -16,8 +15,17 @@ const shown = farmers.filter((f) => !HIDDEN.includes(f.name));
 
 // Título tipo póster (letra condensada gruesa)
 const TITLE_FONT: React.CSSProperties = { display: 'block', fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontSize: '1em', lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: '-0.005em' };
-const TITLE_MINT = '#26E237'; // verde de "holzen" del hero
-const TITLE_DEEP = '#BDF7B4'; // verde claro (zona curva del final)
+// color fuerte: el degradado naranja del resaltador "Segunda Oportunidad" del hero
+const TITLE_STRONG: React.CSSProperties = {
+  backgroundImage: 'linear-gradient(90deg, #FF8A00 0%, #F52E01 55%, #E5300A 100%)',
+  WebkitBackgroundClip: 'text',
+  backgroundClip: 'text',
+  color: 'transparent',
+};
+const TITLE_SOFT = '#FFC48A'; // naranja suave (zona curva del final)
+// Video de fondo de la sección (cafetal)
+const BG_VIDEO = '/Holzen/videos/hero-cafetal-web.mp4';
+const BG_VIDEO_MOBILE = '/Holzen/videos/hero-cafetal-mobile.mp4';
 // zona en verde profundo: borde CURVO como el de la mancha de la referencia
 const TITLE_CURVE = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='#000' d='M52 0 C53 38 62 62 76 76 C85 85 93 90 100 92 L100 0 Z'/></svg>",
@@ -52,6 +60,10 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
       ro.disconnect();
       mo.disconnect();
     };
+  }, []);
+  const [bgSrc, setBgSrc] = useState(BG_VIDEO);
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) setBgSrc(BG_VIDEO_MOBILE);
   }, []);
   const [cur, setCur] = useState(0);
   const [showStory, setShowStory] = useState(false);
@@ -105,25 +117,37 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
   const counter = `${String(cur + 1).padStart(2, '0')} / ${String(shown.length).padStart(2, '0')}`;
 
   return (
-    <section id="farmers" className="relative w-full overflow-hidden pt-6 pb-6 md:pt-8 md:pb-8" style={{ background: '#CFE9F0' }}>
-      <div className="pointer-events-none absolute inset-0"><GradientBackground /></div>
+    <section id="farmers" className="relative w-full overflow-hidden pt-6 pb-6 md:pt-8 md:pb-8" style={{ background: INK }}>
+      {/* Fondo: video del cafetal en bucle + velo oscuro para leer el contenido */}
+      <video
+        key={bgSrc}
+        src={bgSrc}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+      />
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'rgba(0,0,0,0.42)' }} />
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-10">
         {/* Encabezado */}
         <div className="text-center">
           <p
             className="inline-flex items-center gap-2 text-[11px] tracking-[0.3em] uppercase font-sans font-semibold mb-3"
-            style={{ color: INK }}
+            style={{ color: '#FFFFFF' }}
           >
             <span className="inline-block w-2 h-2 rounded-full" style={{ background: '#BBDA1F' }} />
             {t('farmers_eyebrow')}
           </p>
-          {/* Título tipo póster: letras menta y, en diagonal, el final en verde profundo */}
+          {/* Título tipo póster: naranja degradado y, tras el corte curvo, naranja suave */}
           <h2 ref={titleRef} className="relative mx-auto w-full flex justify-center" style={{ lineHeight: 1 }} aria-label={t('farmers_title')}>
             <span className="relative inline-block" aria-hidden="true">
-              <span style={{ ...TITLE_FONT, color: TITLE_MINT }}>{t('farmers_title')}</span>
+              <span style={{ ...TITLE_FONT, ...TITLE_STRONG }}>{t('farmers_title')}</span>
               <span
                 className="absolute inset-0"
-                style={{ ...TITLE_FONT, color: TITLE_DEEP, WebkitMaskImage: TITLE_CURVE, maskImage: TITLE_CURVE, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}
+                style={{ ...TITLE_FONT, color: TITLE_SOFT, WebkitMaskImage: TITLE_CURVE, maskImage: TITLE_CURVE, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}
               >
                 {t('farmers_title')}
               </span>
@@ -132,7 +156,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
         </div>
 
         {/* ── Carrusel: uno grande al centro, los demás a los costados ── */}
-        <div className="relative -mt-6 md:-mt-16 h-[430px] md:h-[530px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
+        <div className="relative -mt-6 md:-mt-16 h-[400px] md:h-[490px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
           {shown.map((farmer, idx) => {
             const n = shown.length;
             let off = (idx - cur + n) % n;
@@ -162,7 +186,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                 >
                   <div
                     className="relative overflow-hidden rounded-xl"
-                    style={{ aspectRatio: '3 / 4', background: '#d9d6cc', boxShadow: center ? '0 18px 40px rgba(13,13,12,0.28)' : 'none' }}
+                    style={{ aspectRatio: '4 / 5', background: '#d9d6cc', boxShadow: center ? '0 18px 40px rgba(0,0,0,0.45)' : 'none' }}
                   >
                     <img
                       src={farmer.image}
@@ -170,9 +194,9 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                       className="absolute inset-0 w-full h-full object-cover object-top"
                       style={{ filter: 'grayscale(1) contrast(1.05)' }}
                     />
-                    {/* nombre dentro de la foto, arriba a la derecha, en naranja degradado */}
+                    {/* nombre dentro de la foto, abajo y centrado, en naranja degradado */}
                     <span
-                      className="absolute top-3 right-3 md:top-4 md:right-4 text-2xl md:text-[32px] leading-none uppercase"
+                      className="absolute bottom-3 md:bottom-4 inset-x-0 text-center text-2xl md:text-[32px] leading-none uppercase"
                       style={{
                         fontFamily: "'Inter', system-ui, sans-serif",
                         fontWeight: 900,
@@ -195,7 +219,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                     onClick={() => openStory(idx)}
                     tabIndex={center ? 0 : -1}
                     className="w-full rounded-full px-3 py-2.5 text-xs md:text-sm font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
-                    style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: 'rgba(255,255,255,0.55)', border: `1.5px solid ${INK}` }}
+                    style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: 'rgba(255,255,255,0.85)', border: `1.5px solid ${INK}` }}
                   >
                     {t('farmers_btn_story')}
                   </button>
@@ -242,7 +266,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
               onClick={() => goTo(i)}
               aria-label={farmer.name}
               className="relative h-1.5 w-10 rounded-full overflow-hidden cursor-pointer"
-              style={{ background: 'rgba(13,13,12,0.15)' }}
+              style={{ background: 'rgba(255,255,255,0.3)' }}
             >
               {i === cur && (
                 <span key={tick} className="absolute inset-0 origin-left" style={{ background: GREEN, animation: `farmers-progress ${SLIDE_MS}ms linear both` }} />
