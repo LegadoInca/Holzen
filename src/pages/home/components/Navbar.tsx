@@ -95,6 +95,8 @@ const Navbar = ({ cartCount, onCartOpen }: NavbarProps) => {
           backdropFilter: onHero ? 'none' : 'blur(14px) saturate(1.4)',
           WebkitBackdropFilter: onHero ? 'none' : 'blur(14px) saturate(1.4)',
           borderBottom: onHero ? '1px solid transparent' : '1px solid rgba(13,13,12,0.08)',
+          // el fondo no se pinta bajo el borde: evita la línea oscura sobre el hero
+          backgroundClip: 'padding-box',
           boxShadow: scrolled && !onHero ? '0 8px 24px rgba(13,13,12,0.07)' : 'none',
         }}
       >

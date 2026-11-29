@@ -16,6 +16,7 @@ const FADE_MS = 1400; // duración del fundido entre videos
 const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
 const LIME = '#BBDA1F';
+const ORANGE = '#FF6A00'; // naranja fuerte del titular
 const INK = '#0D0D0C';
 
 const scrollTo = (id: string) => {
@@ -127,10 +128,11 @@ const Hero = () => {
                 style={{
                   fontFamily: "'Inter', system-ui, sans-serif",
                   fontWeight: 600,
-                  fontSize: 'clamp(1.5rem, 3.4vw, 2.85rem)',
+                  // 2 pt (≈2.7 px) más pequeño que antes
+                  fontSize: 'clamp(calc(1.5rem - 2.67px), calc(3.4vw - 2.67px), calc(2.85rem - 2.67px))',
                   lineHeight: 1.03,
                   letterSpacing: '-0.025em',
-                  color: LIME,
+                  color: ORANGE,
                   margin: '0 0 1.75rem',
                 }}
               >
