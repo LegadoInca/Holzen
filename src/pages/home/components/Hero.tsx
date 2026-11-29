@@ -19,6 +19,30 @@ const LIME = '#BBDA1F';
 const ORANGE = '#F52E01'; // naranja del titular (tomado de la imagen de referencia)
 const INK = '#0D0D0C';
 
+// Resalta en naranja y letra cursiva la parte indicada del titular (p. ej. "second chance")
+const highlightTitle = (text: string, highlight: string) => {
+  const i = highlight ? text.indexOf(highlight) : -1;
+  if (i < 0) return text;
+  return (
+    <>
+      {text.slice(0, i)}
+      <span
+        style={{
+          color: ORANGE,
+          fontFamily: "'Dancing Script', cursive",
+          fontWeight: 700,
+          fontSize: '1.22em',
+          letterSpacing: 0,
+          lineHeight: 0.9,
+        }}
+      >
+        {highlight}
+      </span>
+      {text.slice(i + highlight.length)}
+    </>
+  );
+};
+
 const scrollTo = (id: string) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 };
@@ -121,23 +145,23 @@ const Hero = () => {
               <img
                 src={LOGO}
                 alt="Holzen coffee"
-                // logo más pequeño que el titular, pero legible
-                className="h-14 md:h-20 w-auto block mb-4 md:mb-6"
+                // logo más pequeño que el titular, pero legible; un poco elevado
+                className="relative -top-3 md:-top-5 h-14 md:h-20 w-auto block mb-4 md:mb-6"
               />
               <h1
                 className="whitespace-pre-line"
                 style={{
                   fontFamily: "'Inter', system-ui, sans-serif",
                   fontWeight: 600,
-                  // +1 pt respecto a la versión anterior
-                  fontSize: 'clamp(calc(1.5rem + 2.67px), calc(3.4vw + 2.67px), calc(2.85rem + 2.67px))',
+                  // +2 pt respecto a la versión anterior
+                  fontSize: 'clamp(calc(1.5rem + 5.33px), calc(3.4vw + 5.33px), calc(2.85rem + 5.33px))',
                   lineHeight: 1.03,
                   letterSpacing: '-0.025em',
-                  color: ORANGE,
+                  color: '#FFFFFF',
                   margin: '0 0 1.75rem',
                 }}
               >
-                {t('hero_subtitle')}
+                {highlightTitle(t('hero_subtitle'), t('hero_subtitle_highlight'))}
               </h1>
 
               <div className="flex flex-wrap gap-3">

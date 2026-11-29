@@ -9,6 +9,8 @@ const en = {
   // Hero
   hero_eyebrow: 'Specialty Coffee · Peru',
   hero_subtitle: 'This is not just coffee,\nIt\'s a second chance.',
+  // parte del titular que va en naranja y letra cursiva (debe coincidir con el texto de hero_subtitle)
+  hero_subtitle_highlight: 'second chance',
   hero_cta_primary: 'MAKE AN IMPACT',
   hero_cta_secondary: 'Our Farmers',
 
