@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { farmers, products } from '../../../mocks/holzen';
 import { CartItem } from '../types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { GradientBackground } from '@/components/ui/jade-sky';
 import { fmtAlt } from '../../../i18n/helpers';
 import TypedChecklist from './TypedChecklist';
 
@@ -23,14 +24,6 @@ const TITLE_STRONG: React.CSSProperties = {
   backgroundClip: 'text',
   color: 'transparent',
 };
-const TITLE_SOFT = '#FFC48A'; // naranja suave (zona curva del final)
-// Video de fondo de la sección (cafetal)
-const BG_VIDEO = '/Holzen/videos/hero-cafetal-web.mp4';
-const BG_VIDEO_MOBILE = '/Holzen/videos/hero-cafetal-mobile.mp4';
-// zona en verde profundo: borde CURVO como el de la mancha de la referencia
-const TITLE_CURVE = `url("data:image/svg+xml,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='#000' d='M52 0 C53 38 62 62 76 76 C85 85 93 90 100 92 L100 0 Z'/></svg>",
-)}")`;
 
 type FarmersProps = { onAddToCart: (item: Omit<CartItem, 'qty'>) => void };
 
@@ -61,10 +54,6 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
       ro.disconnect();
       mo.disconnect();
     };
-  }, []);
-  const [bgSrc, setBgSrc] = useState(BG_VIDEO);
-  useEffect(() => {
-    if (window.matchMedia('(max-width: 767px)').matches) setBgSrc(BG_VIDEO_MOBILE);
   }, []);
   const [cur, setCur] = useState(0);
   const [showStory, setShowStory] = useState(false);
@@ -132,40 +121,22 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
   const counter = `${String(cur + 1).padStart(2, '0')} / ${String(shown.length).padStart(2, '0')}`;
 
   return (
-    <section id="farmers" ref={sectionRef} className="relative w-full overflow-hidden pt-6 pb-6 md:pt-8 md:pb-8" style={{ background: INK }}>
-      {/* Fondo: video del cafetal en bucle + velo oscuro para leer el contenido */}
-      <video
-        key={bgSrc}
-        src={bgSrc}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full object-cover"
-      />
-      <div className="pointer-events-none absolute inset-0" style={{ background: 'rgba(0,0,0,0.42)' }} />
+    <section id="farmers" ref={sectionRef} className="relative w-full overflow-hidden pt-6 pb-6 md:pt-8 md:pb-8" style={{ background: '#CFE9F0' }}>
+      <div className="pointer-events-none absolute inset-0"><GradientBackground /></div>
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-10">
         {/* Encabezado */}
         <div className="text-center">
           <p
             className="inline-flex items-center gap-2 text-[11px] tracking-[0.3em] uppercase font-sans font-semibold mb-3"
-            style={{ color: '#FFFFFF' }}
+            style={{ color: INK }}
           >
             <span className="inline-block w-2 h-2 rounded-full" style={{ background: '#BBDA1F' }} />
             {t('farmers_eyebrow')}
           </p>
-          {/* Título tipo póster: naranja degradado y, tras el corte curvo, naranja suave */}
+          {/* Título tipo póster en naranja degradado (izquierda → derecha) */}
           <h2 ref={titleRef} className="relative mx-auto w-full flex justify-center" style={{ lineHeight: 1 }} aria-label={t('farmers_title')}>
             <span className="relative inline-block" aria-hidden="true">
               <span style={{ ...TITLE_FONT, ...TITLE_STRONG }}>{t('farmers_title')}</span>
-              <span
-                className="absolute inset-0"
-                style={{ ...TITLE_FONT, color: TITLE_SOFT, WebkitMaskImage: TITLE_CURVE, maskImage: TITLE_CURVE, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}
-              >
-                {t('farmers_title')}
-              </span>
             </span>
           </h2>
         </div>
@@ -281,7 +252,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
               onClick={() => goTo(i)}
               aria-label={farmer.name}
               className="relative h-1.5 w-10 rounded-full overflow-hidden cursor-pointer"
-              style={{ background: 'rgba(255,255,255,0.3)' }}
+              style={{ background: 'rgba(13,13,12,0.15)' }}
             >
               {i === cur && inView && (
                 <span key={tick} className="absolute inset-0 origin-left" style={{ background: GREEN, animation: `farmers-progress ${SLIDE_MS}ms linear both` }} />
@@ -376,12 +347,22 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
               {/* Ficha del café del productor (se abre con "Quiero beber su café") */}
               {product && (
                 <div
-                  className="fixed inset-0 z-[70] p-3 pt-24 md:p-6 md:pt-24 flex items-center justify-center bg-black/50"
+                  className="fixed inset-0 z-[70] p-3 pt-24 md:p-6 md:pt-24 flex flex-col items-center justify-center gap-4 md:gap-5 bg-black/75 backdrop-blur-sm"
                   style={{ opacity: showCoffee ? 1 : 0, pointerEvents: showCoffee ? 'auto' : 'none', transition: 'opacity 0.3s ease' }}
                   onClick={() => setShowCoffee(false)}
                 >
+                  {/* Compromisos, fuera de la ficha como un aviso: se escriben solos y se marcan */}
+                  {showCoffee && (
+                    <div className="w-full max-w-3xl flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <TypedChecklist
+                        className="md:flex-row md:justify-center md:gap-8"
+                        runKey={product.id}
+                        items={[t('farmers_promise1'), t('farmers_promise2'), t('farmers_promise3')]}
+                      />
+                    </div>
+                  )}
                   <div
-                    className="w-full max-w-3xl max-h-full overflow-y-auto rounded-2xl"
+                    className="w-full max-w-3xl min-h-0 flex-shrink overflow-y-auto rounded-2xl"
                     style={{
                       background: '#F7F4EA',
                       border: '1px solid rgba(13,13,12,0.10)',
@@ -391,19 +372,11 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="grid md:grid-cols-[285px_1fr] gap-5 md:gap-7 p-5 md:p-7">
+                    <div className="grid md:grid-cols-[240px_1fr] gap-5 md:gap-7 p-5 md:p-7">
                       <div>
                         <div className="relative overflow-hidden rounded-xl w-full max-w-[260px] md:max-w-none mx-auto md:mx-0" style={{ aspectRatio: '4 / 5', background: '#d9d6cc' }}>
                           <img src={product.image} alt={t(`detail_${product.id}`)} className="absolute inset-0 w-full h-full object-cover" />
                         </div>
-                        {/* Compromisos: se escriben solos y se marcan con check */}
-                        {showCoffee && (
-                          <TypedChecklist
-                            className="mt-5"
-                            runKey={product.id}
-                            items={[t('farmers_promise1'), t('farmers_promise2'), t('farmers_promise3')]}
-                          />
-                        )}
                       </div>
 
                       <div className="flex flex-col">
