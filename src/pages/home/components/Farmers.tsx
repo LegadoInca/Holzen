@@ -4,6 +4,7 @@ import { farmers, products } from '../../../mocks/holzen';
 import { CartItem } from '../types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { fmtAlt } from '../../../i18n/helpers';
+import TypedChecklist from './TypedChecklist';
 
 const INK = '#0D0D0C';
 const GREEN = '#26E237'; // el verde de Holzen
@@ -376,9 +377,19 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="grid md:grid-cols-[220px_1fr] gap-5 md:gap-7 p-5 md:p-7">
-                      <div className="relative overflow-hidden rounded-xl w-full max-w-[260px] md:max-w-none mx-auto md:mx-0" style={{ aspectRatio: '4 / 5', background: '#d9d6cc' }}>
-                        <img src={product.image} alt={t(`detail_${product.id}`)} className="absolute inset-0 w-full h-full object-cover" />
+                    <div className="grid md:grid-cols-[285px_1fr] gap-5 md:gap-7 p-5 md:p-7">
+                      <div>
+                        <div className="relative overflow-hidden rounded-xl w-full max-w-[260px] md:max-w-none mx-auto md:mx-0" style={{ aspectRatio: '4 / 5', background: '#d9d6cc' }}>
+                          <img src={product.image} alt={t(`detail_${product.id}`)} className="absolute inset-0 w-full h-full object-cover" />
+                        </div>
+                        {/* Compromisos: se escriben solos y se marcan con check */}
+                        {showCoffee && (
+                          <TypedChecklist
+                            className="mt-5"
+                            runKey={product.id}
+                            items={[t('farmers_promise1'), t('farmers_promise2'), t('farmers_promise3')]}
+                          />
+                        )}
                       </div>
 
                       <div className="flex flex-col">
