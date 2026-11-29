@@ -8,10 +8,33 @@ import { fmtAlt } from '../../../i18n/helpers';
 const INK = '#0D0D0C';
 const GREEN = '#26E237'; // el verde de Holzen
 
-// Productores que NO se muestran (nos quedamos con 6). Para cambiar a quién ocultas,
+// Productores que NO se muestran (ni en la grilla ni en el mapa). Para cambiar a quién ocultas,
 // solo cambia el nombre en esta lista.
-const HIDDEN = ['Manuel Ccahuana'];
+const HIDDEN = ['Manuel Ccahuana', 'Rosa Quispe', 'Julia Flores'];
 const shown = farmers.filter((f) => !HIDDEN.includes(f.name));
+
+// Resaltador verde tipo "brocha seca" detrás del título: bloque sólido en degradado
+// que se deshace en rayas horizontales hacia la derecha.
+const GREEN_BRUSH = (() => {
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const strips: string[] = [];
+  for (let y = 6; y < 94; y += 3.2) {
+    const end = 300 + rnd() * 98;
+    const h = 1.4 + rnd() * 1.4;
+    strips.push(`M290 ${y.toFixed(1)}h${(end - 290).toFixed(1)}v${h.toFixed(1)}h-${(end - 290).toFixed(1)}z`);
+  }
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'>
+    <defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='0'>
+      <stop offset='0' stop-color='#7DFF5C'/><stop offset='0.5' stop-color='#26E237'/><stop offset='1' stop-color='#14BE2C'/>
+    </linearGradient></defs>
+    <path fill='url(#g)' d='M2 8 Q80 4 160 6 T300 5 L300 95 Q200 97 110 95 T3 93 Q0 50 2 8 Z ${strips.join(' ')}'/>
+  </svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
 
 const Farmers = () => {
   const { t } = useTranslation();
@@ -59,12 +82,24 @@ const Farmers = () => {
                 <span className="inline-block w-2 h-2 rounded-full" style={{ background: '#BBDA1F' }} />
                 {t('farmers_eyebrow')}
               </p>
-              <h2
-                className="text-5xl md:text-7xl"
-                // cursiva en el verde de "holzen" del logo
-                style={{ fontFamily: "'Dancing Script', cursive", fontWeight: 700, color: '#26E237', lineHeight: 1.05 }}
-              >
-                {t('farmers_title')}
+              <h2 className="text-5xl md:text-7xl" style={{ lineHeight: 1.15 }}>
+                {/* cursiva blanca sobre un resaltador verde (verde de "holzen") en degradado */}
+                <span
+                  style={{
+                    fontFamily: "'Dancing Script', cursive",
+                    fontWeight: 700,
+                    color: '#FFFFFF',
+                    padding: '0.02em 0.55em 0.08em 0.25em',
+                    backgroundImage: GREEN_BRUSH,
+                    backgroundSize: '100% 100%',
+                    backgroundRepeat: 'no-repeat',
+                    WebkitBoxDecorationBreak: 'clone',
+                    boxDecorationBreak: 'clone',
+                    textShadow: '0 1px 6px rgba(0,0,0,0.18)',
+                  }}
+                >
+                  {t('farmers_title')}
+                </span>
               </h2>
               <p className="font-sans text-sm mt-3 max-w-md mx-auto leading-relaxed" style={{ color: 'rgba(13,13,12,0.6)' }}>
                 {t('farmers_desc')}

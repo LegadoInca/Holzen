@@ -11,7 +11,6 @@ const HERO_POSTER = '/Holzen/images/hero4-poster.jpg';
 // Logo del hero: versión con "coffee" en blanco (el navbar usa holzen-logo.png)
 const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
-const LIME = '#BBDA1F';
 // Resaltador tipo "brochazo" detrás de la frase destacada: naranja #F52E01 con
 // degradado y bordes irregulares a la derecha (SVG como fondo, se estira al texto).
 const HIGHLIGHT_BRUSH = `url("data:image/svg+xml,${encodeURIComponent(
@@ -135,18 +134,17 @@ const Hero = () => {
             src={LOGO}
             alt="Holzen coffee"
             // logo más pequeño que el titular, pero legible; separado hacia arriba
-            className="absolute bottom-full left-0 mb-24 md:mb-9 h-14 md:h-20 w-auto block"
+            className="absolute bottom-full left-0 mb-12 md:mb-9 h-14 md:h-20 w-auto block"
           />
           <h1
             ref={titleRef}
             // escritorio: sin cortes de línea, alineado con la "z" de holzen (83 px = 183/176 × 80 px del logo); móvil: baja de línea según el ancho
-            className="whitespace-pre-line md:whitespace-pre md:pl-[83px]"
+            className="whitespace-pre-line md:whitespace-pre md:pl-[83px] leading-[1.38] md:leading-[1.03]"
             style={{
               fontFamily: "'Inter', system-ui, sans-serif",
               fontWeight: 600,
               // escritorio: −1 pt respecto a la versión anterior; móvil: +1 pt (2.4rem → 2.4rem + 1.33px)
               fontSize: 'var(--hero-fs, clamp(calc(2.4rem + 1.33px), calc(6.8vw + 9.33px), calc(5.7rem + 9.33px)))',
-              lineHeight: 1.03,
               letterSpacing: '-0.025em',
               color: '#FFFFFF',
               margin: 0,
@@ -160,8 +158,9 @@ const Hero = () => {
 
         {/* Pie pequeño */}
         <p
-          className="absolute bottom-0 left-5 md:left-10 pb-28 md:pb-6 text-[11px] tracking-[0.18em] uppercase"
-          style={{ fontFamily: "'Inter', system-ui, sans-serif", color: LIME, opacity: 0.85 }}
+          // móvil: blanco, más grueso y grande, un poco más arriba; web: blanco en negrita
+          className="absolute bottom-0 left-5 md:left-10 pb-36 md:pb-6 text-[13px] md:text-[11px] font-extrabold md:font-bold tracking-[0.18em] uppercase"
+          style={{ fontFamily: "'Inter', system-ui, sans-serif", color: '#FFFFFF' }}
         >
           {t('hero_eyebrow')}
         </p>

@@ -179,7 +179,7 @@ const MapWithPins = ({
             aria-label={t('map_alt')}
             className="w-full h-full"
             style={{
-              background: 'linear-gradient(180deg, #FF8A00 0%, #F52E01 55%, #E5300A 100%)',
+              background: 'linear-gradient(180deg, #FFB067 0%, #FF8552 55%, #F2704C 100%)', // versión suave de los tonos del resaltador
               WebkitMaskImage: 'url(/Holzen/images/mapa.png)',
               maskImage: 'url(/Holzen/images/mapa.png)',
               WebkitMaskSize: 'contain',
