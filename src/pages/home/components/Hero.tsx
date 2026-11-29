@@ -113,8 +113,16 @@ const Hero = () => {
         />
       ))}
 
-      {/* Oscurecido parejo (sin viñeta) para que el texto se lea sobre el video */}
-      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.2)' }} />
+      {/* Oscurecido suave: un velo ligero + viñeta suave en los bordes + un poco más a la izquierda (texto) */}
+      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.12)' }} />
+      <div
+        className="absolute inset-0"
+        style={{ background: 'radial-gradient(ellipse 75% 70% at 55% 50%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.42) 100%)' }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.12) 40%, rgba(0,0,0,0) 65%)' }}
+      />
 
 
       {/* Contenido */}
