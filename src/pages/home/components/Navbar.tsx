@@ -21,8 +21,6 @@ const LANGUAGES = [
 const INK = '#0D0D0C';
 const LIME = '#BBDA1F';
 const PAPER = '#F7F4EA';
-const LOGO = '/Holzen/images/holzen-logo.png';
-const LOGO_HERO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 const WA_LINK = 'https://wa.me/51XXXXXXXXX?text=Hola,%20me%20interesa%20el%20café%20HOLZEN';
 
 const Navbar = ({ cartCount, onCartOpen }: NavbarProps) => {
@@ -101,18 +99,8 @@ const Navbar = ({ cartCount, onCartOpen }: NavbarProps) => {
         }}
       >
         <div className="max-w-[1500px] mx-auto px-5 md:px-8 h-20 flex items-center justify-between gap-4">
-          {/* Logo */}
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="cursor-pointer flex-shrink-0"
-            aria-label="Holzen coffee"
-          >
-            <img
-              src={onHero ? LOGO_HERO : LOGO}
-              alt="Holzen coffee"
-              className="h-10 md:h-12 w-auto block"
-            />
-          </button>
+          {/* Espacio donde estaba el logo: mantiene los links centrados */}
+          <div className="w-0 md:w-[140px] flex-shrink-0" aria-hidden="true" />
 
           {/* Links centrados */}
           <ul
