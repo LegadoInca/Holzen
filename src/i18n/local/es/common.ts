@@ -8,7 +8,7 @@ const es = {
 
   // Hero
   hero_eyebrow: 'Café de Especialidad · Perú',
-  hero_subtitle: 'Este no es solo café,\nEs una Segunda Oportunidad',
+  hero_subtitle: 'Este no es\nsolo café,\nEs una Segunda Oportunidad',
   // parte del titular que va en cursiva con resaltador naranja (debe coincidir con el texto de hero_subtitle)
   hero_subtitle_highlight: 'Segunda Oportunidad',
   hero_cta_primary: 'GENERAR IMPACTO',
