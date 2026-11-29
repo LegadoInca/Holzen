@@ -45,7 +45,7 @@ const cs = {
   manifesto_map_legend: '{{count}} aktivních farmářů na mapě · Klepněte na bod a poznejte jejich příběh',
 
   // Farmers
-  farmers_eyebrow: 'Měníme životy našich',
+  farmers_eyebrow: 'Společně měníme životy našich',
   farmers_title: 'PRODUCENTI',
   farmers_prev: 'Předchozí',
   farmers_next: 'Další',

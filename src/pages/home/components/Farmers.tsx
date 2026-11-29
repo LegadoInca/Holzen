@@ -18,9 +18,9 @@ const shown = farmers.filter((f) => !HIDDEN.includes(f.name));
 const TITLE_FONT: React.CSSProperties = { display: 'block', fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontSize: '1em', lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: '-0.005em' };
 const TITLE_MINT = '#BDF7B4';
 const TITLE_DEEP = '#0E9F2C';
-// zona en verde profundo: borde CURVO como el de la mancha de la referencia
+// zona en verde profundo: borde orgánico/disparejo como el de la mancha de la referencia
 const TITLE_CURVE = `url("data:image/svg+xml,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='#000' d='M52 0 C53 38 62 62 76 76 C85 85 93 90 100 92 L100 0 Z'/></svg>",
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='#000' d='M50 0 C49 14 56 20 58 32 C60 44 66 46 71 56 C76 66 84 64 89 74 C93 81 97 80 100 90 L100 0 Z'/></svg>",
 )}")`;
 
 type FarmersProps = { onAddToCart: (item: Omit<CartItem, 'qty'>) => void };
