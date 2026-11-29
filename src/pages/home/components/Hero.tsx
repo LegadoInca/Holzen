@@ -16,7 +16,7 @@ const FADE_MS = 1400; // duración del fundido entre videos
 const LOGO = '/Holzen/images/holzen-logo-coffee-blanco.png';
 
 const LIME = '#BBDA1F';
-const ORANGE = '#FF6A00'; // naranja fuerte del titular
+const ORANGE = '#F52E01'; // naranja del titular (tomado de la imagen de referencia)
 const INK = '#0D0D0C';
 
 const scrollTo = (id: string) => {
