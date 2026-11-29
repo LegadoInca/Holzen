@@ -30,9 +30,13 @@ const INK = '#0D0D0C';
 const highlightTitle = (text: string, highlight: string) => {
   const i = highlight ? text.indexOf(highlight) : -1;
   if (i < 0) return text;
+  const before = text.slice(0, i);
+  // las 2 primeras líneas (hasta el último salto de línea) van +1 pt en móvil
+  const cut = before.lastIndexOf('\n') + 1;
   return (
     <>
-      {text.slice(0, i)}
+      <span className="max-md:text-[calc(1em+1.33px)]">{before.slice(0, cut)}</span>
+      {before.slice(cut)}
       <span
         className="md:whitespace-nowrap"
         style={{
@@ -129,13 +133,13 @@ const Hero = () => {
       <div ref={contentRef} className="relative z-10 h-full max-w-[1400px] mx-auto px-5 md:px-10 flex items-center">
         {/* en móvil este bloque no es "relative": así los botones se anclan abajo del hero */}
         <div className="w-full md:relative">
-          {/* móvil: titular un poco más arriba */}
-          <div className="relative -translate-y-8 md:translate-y-0">
+          {/* móvil: titular más arriba (el logo compensa con menos margen y no se mueve) */}
+          <div className="relative -translate-y-16 md:translate-y-0">
           <img
             src={LOGO}
             alt="Holzen coffee"
             // logo más pequeño que el titular, pero legible; separado hacia arriba
-            className="absolute bottom-full left-0 mb-32 md:mb-9 h-14 md:h-20 w-auto block"
+            className="absolute bottom-full left-0 mb-24 md:mb-9 h-14 md:h-20 w-auto block"
           />
           <h1
             ref={titleRef}
@@ -157,7 +161,7 @@ const Hero = () => {
           </div>
 
           {/* móvil: botones abajo, justo encima del texto "Specialty coffee · Peru"; escritorio: debajo del titular */}
-          <div className="absolute left-5 right-5 bottom-28 md:left-0 md:right-auto md:bottom-auto md:top-full md:mt-14 flex flex-wrap gap-3">
+          <div className="absolute left-5 right-5 bottom-40 md:left-0 md:right-auto md:bottom-auto md:top-full md:mt-14 flex flex-wrap gap-3">
             <button
               onClick={() => scrollTo('products')}
               className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide uppercase whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-white"
@@ -177,7 +181,7 @@ const Hero = () => {
 
         {/* Pie pequeño */}
         <p
-          className="absolute bottom-0 left-5 md:left-10 pb-16 md:pb-6 text-[11px] tracking-[0.18em] uppercase"
+          className="absolute bottom-0 left-5 md:left-10 pb-28 md:pb-6 text-[11px] tracking-[0.18em] uppercase"
           style={{ fontFamily: "'Inter', system-ui, sans-serif", color: LIME, opacity: 0.85 }}
         >
           {t('hero_eyebrow')}
