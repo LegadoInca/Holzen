@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // ─────────────────────────────────────────────────────────────
 // Fondo del hero: dos videos que se alternan con fundido, en ciclo.
@@ -65,7 +65,32 @@ const scrollTo = (id: string) => {
 };
 
 const Hero = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  // En escritorio el titular va siempre en 2 líneas: si alguna línea no cabe
+  // (p. ej. en español en pantallas medianas), se reduce la letra lo justo.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const h1 = titleRef.current;
+      const box = contentRef.current;
+      if (!h1 || !box) return;
+      h1.style.removeProperty('--hero-fs');
+      if (!window.matchMedia('(min-width: 768px)').matches) return;
+      const cs = getComputedStyle(box);
+      const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const w = h1.scrollWidth;
+      if (w > avail) {
+        h1.style.setProperty('--hero-fs', `${(parseFloat(getComputedStyle(h1).fontSize) * avail * 0.98) / w}px`);
+      }
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [i18n.language]);
+
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const [mobile, setMobile] = useState(false);
@@ -141,58 +166,54 @@ const Hero = () => {
       />
 
 
-      {/* Contenido */}
-      <div className="relative z-10 h-full max-w-[1400px] mx-auto px-5 md:px-10 flex flex-col">
-        <div className="flex-1 flex items-center pt-[10vh]">
-          <div className="w-full flex flex-col md:flex-row md:items-end md:justify-between gap-8 md:gap-12">
-            {/* Titular + botones */}
-            <div className="max-w-[94vw]">
-              <img
-                src={LOGO}
-                alt="Holzen coffee"
-                // logo más pequeño que el titular, pero legible; un poco elevado
-                className="relative -top-3 md:-top-5 h-14 md:h-20 w-auto block mb-4 md:mb-6"
-              />
-              <h1
-                className="whitespace-pre-line"
-                style={{
-                  fontFamily: "'Inter', system-ui, sans-serif",
-                  fontWeight: 600,
-                  // +2 pt respecto a la versión anterior
-                  // el doble que la versión anterior (en móvil se limita para que no se corten palabras)
-                  fontSize: 'clamp(2.4rem, calc(6.8vw + 10.67px), calc(5.7rem + 10.67px))',
-                  lineHeight: 1.03,
-                  letterSpacing: '-0.025em',
-                  color: '#FFFFFF',
-                  margin: '0 0 1.75rem',
-                }}
-              >
-                {highlightTitle(t('hero_subtitle'), t('hero_subtitle_highlight'))}
-              </h1>
+      {/* Contenido: el titular queda centrado en la pantalla; logo arriba y botones abajo */}
+      <div ref={contentRef} className="relative z-10 h-full max-w-[1400px] mx-auto px-5 md:px-10 flex items-center">
+        <div className="relative w-full">
+          <img
+            src={LOGO}
+            alt="Holzen coffee"
+            // logo más pequeño que el titular, pero legible; separado hacia arriba
+            className="absolute bottom-full left-0 mb-40 md:mb-14 h-14 md:h-20 w-auto block"
+          />
+          <h1
+            ref={titleRef}
+            // escritorio: siempre 2 líneas (sin cortes); móvil: baja de línea según el ancho
+            className="whitespace-pre-line md:whitespace-pre"
+            style={{
+              fontFamily: "'Inter', system-ui, sans-serif",
+              fontWeight: 600,
+              // escritorio: −1 pt respecto a la versión anterior; móvil: +1 pt (2.4rem → 2.4rem + 1.33px)
+              fontSize: 'var(--hero-fs, clamp(calc(2.4rem + 1.33px), calc(6.8vw + 9.33px), calc(5.7rem + 9.33px)))',
+              lineHeight: 1.03,
+              letterSpacing: '-0.025em',
+              color: '#FFFFFF',
+              margin: 0,
+            }}
+          >
+            {highlightTitle(t('hero_subtitle'), t('hero_subtitle_highlight'))}
+          </h1>
 
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={() => scrollTo('products')}
-                  className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide uppercase whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-white"
-                  style={{ background: GREEN, border: `1px solid ${GREEN}`, color: INK }}
-                >
-                  {t('hero_cta_primary')}
-                </button>
-                <button
-                  onClick={() => scrollTo('farmers')}
-                  className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide whitespace-nowrap cursor-pointer transition-all duration-200 hover:!bg-[#26E237] hover:!text-[#0D0D0C]"
-                  style={{ background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN }}
-                >
-                  {t('hero_cta_secondary')}
-                </button>
-              </div>
-            </div>
+          <div className="absolute top-full left-0 mt-12 md:mt-14 flex flex-wrap gap-3">
+            <button
+              onClick={() => scrollTo('products')}
+              className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide uppercase whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-white hover:border-white"
+              style={{ background: GREEN, border: `1px solid ${GREEN}`, color: INK }}
+            >
+              {t('hero_cta_primary')}
+            </button>
+            <button
+              onClick={() => scrollTo('farmers')}
+              className="inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium tracking-wide whitespace-nowrap cursor-pointer transition-all duration-200 hover:!bg-[#26E237] hover:!text-[#0D0D0C]"
+              style={{ background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN }}
+            >
+              {t('hero_cta_secondary')}
+            </button>
           </div>
         </div>
 
         {/* Pie pequeño */}
         <p
-          className="pb-5 md:pb-6 text-[11px] tracking-[0.18em] uppercase"
+          className="absolute bottom-0 left-5 md:left-10 pb-5 md:pb-6 text-[11px] tracking-[0.18em] uppercase"
           style={{ fontFamily: "'Inter', system-ui, sans-serif", color: LIME, opacity: 0.85 }}
         >
           {t('hero_eyebrow')}
