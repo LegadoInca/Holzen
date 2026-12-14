@@ -2,7 +2,6 @@ import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { farmers, products } from '../../../mocks/holzen';
 import { CartItem } from '../types';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { GradientBackground } from '@/components/ui/jade-sky';
 import { fmtAlt } from '../../../i18n/helpers';
 import TypedChecklist from './TypedChecklist';
@@ -15,15 +14,28 @@ const GREEN = '#26E237'; // el verde de Holzen
 const HIDDEN = ['Manuel Ccahuana', 'Rosa Quispe', 'Julia Flores'];
 const shown = farmers.filter((f) => !HIDDEN.includes(f.name));
 
-// Título tipo póster (letra condensada gruesa)
-const TITLE_FONT: React.CSSProperties = { display: 'block', fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontSize: '1em', lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: '-0.005em' };
-// color fuerte: el degradado naranja del resaltador "Segunda Oportunidad" del hero
-const TITLE_STRONG: React.CSSProperties = {
-  backgroundImage: 'linear-gradient(90deg, #FF8A00 0%, #F52E01 55%, #E5300A 100%)',
-  WebkitBackgroundClip: 'text',
-  backgroundClip: 'text',
-  color: 'transparent',
-};
+// Resaltador verde tipo "brocha seca" detrás del título: bloque sólido en degradado
+// que se deshace en rayas horizontales hacia la derecha.
+const GREEN_BRUSH = (() => {
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const strips: string[] = [];
+  for (let y = 6; y < 94; y += 3.2) {
+    const end = 300 + rnd() * 98;
+    const h = 1.4 + rnd() * 1.4;
+    strips.push(`M290 ${y.toFixed(1)}h${(end - 290).toFixed(1)}v${h.toFixed(1)}h-${(end - 290).toFixed(1)}z`);
+  }
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'>
+    <defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='0'>
+      <stop offset='0' stop-color='#7DFF5C'/><stop offset='0.5' stop-color='#26E237'/><stop offset='1' stop-color='#14BE2C'/>
+    </linearGradient></defs>
+    <path fill='url(#g)' d='M2 8 Q80 4 160 6 T300 5 L300 95 Q200 97 110 95 T3 93 Q0 50 2 8 Z ${strips.join(' ')}'/>
+  </svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
 
 type FarmersProps = { onAddToCart: (item: Omit<CartItem, 'qty'>) => void };
 
@@ -34,20 +46,21 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
   const { t } = useTranslation();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
-  // El título ocupa todo el ancho disponible (una línea, cualquier idioma)
+  // El título va siempre en una línea: si no cabe, la letra se reduce lo justo
   useLayoutEffect(() => {
     const h2 = titleRef.current;
     const span = h2?.querySelector('span');
     if (!h2 || !span) return;
     const fit = () => {
-      h2.style.fontSize = '100px';
+      h2.style.removeProperty('font-size');
+      const avail = h2.clientWidth;
       const w = span.getBoundingClientRect().width;
-      h2.style.fontSize = `${Math.min((100 * h2.clientWidth * 0.98) / w, 200)}px`;
+      if (w > avail) h2.style.fontSize = `${(parseFloat(getComputedStyle(h2).fontSize) * avail * 0.97) / w}px`;
     };
     fit();
     document.fonts?.ready.then(fit);
     const ro = new ResizeObserver(fit);
-    ro.observe(h2);
+    ro.observe(h2.parentElement ?? h2);
     const mo = new MutationObserver(fit);
     mo.observe(span, { childList: true, characterData: true, subtree: true });
     return () => {
@@ -59,38 +72,6 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
   const [showStory, setShowStory] = useState(false);
   const [showCoffee, setShowCoffee] = useState(false);
   const [added, setAdded] = useState(false);
-
-  const SLIDE_MS = 15000;
-  const [tick, setTick] = useState(0); // reinicia el temporizador al navegar a mano
-  const goTo = (idx: number) => {
-    setCur(idx);
-    setTick((k) => k + 1);
-  };
-  const go = (dir: number) => goTo((cur + dir + shown.length) % shown.length);
-
-  // el temporizador solo corre con la sección a la vista (y empieza de cero al llegar)
-  const sectionRef = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      setInView(e.isIntersecting);
-      if (e.isIntersecting) setTick((k) => k + 1);
-    }, { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // avance automático cada 15 s (se detiene con una ventana abierta o fuera de vista)
-  useEffect(() => {
-    if (showStory || showCoffee || !inView) return;
-    const id = window.setTimeout(() => {
-      if (!document.hidden) setCur((c) => (c + 1) % shown.length);
-      setTick((k) => k + 1);
-    }, SLIDE_MS);
-    return () => window.clearTimeout(id);
-  }, [cur, tick, showStory, showCoffee, inView]);
 
   const openStory = (idx: number) => {
     setCur(idx);
@@ -121,7 +102,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
   const counter = `${String(cur + 1).padStart(2, '0')} / ${String(shown.length).padStart(2, '0')}`;
 
   return (
-    <section id="farmers" ref={sectionRef} className="relative w-full overflow-hidden pt-6 pb-6 md:pt-8 md:pb-8" style={{ background: '#CFE9F0' }}>
+    <section id="farmers" className="relative w-full overflow-hidden py-10 md:py-14" style={{ background: '#CFE9F0' }}>
       <div className="pointer-events-none absolute inset-0"><GradientBackground /></div>
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-10">
         {/* Encabezado */}
@@ -133,135 +114,68 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
             <span className="inline-block w-2 h-2 rounded-full" style={{ background: '#BBDA1F' }} />
             {t('farmers_eyebrow')}
           </p>
-          {/* Título tipo póster en naranja degradado (izquierda → derecha) */}
-          <h2 ref={titleRef} className="relative mx-auto w-full flex justify-center" style={{ lineHeight: 1 }} aria-label={t('farmers_title')}>
-            <span className="relative inline-block" aria-hidden="true">
-              <span style={{ ...TITLE_FONT, ...TITLE_STRONG }}>{t('farmers_title')}</span>
+          <h2 ref={titleRef} className="whitespace-nowrap text-[min(3rem,10.5vw)] md:text-[4.5rem]" style={{ lineHeight: 1.15 }}>
+            {/* cursiva blanca sobre un resaltador verde (verde de "holzen") en degradado */}
+            <span
+              style={{
+                fontFamily: "'Dancing Script', cursive",
+                fontWeight: 700,
+                color: '#FFFFFF',
+                padding: '0.02em 0.55em 0.08em 0.25em',
+                backgroundImage: GREEN_BRUSH,
+                backgroundSize: '100% 100%',
+                backgroundRepeat: 'no-repeat',
+                WebkitBoxDecorationBreak: 'clone',
+                boxDecorationBreak: 'clone',
+                textShadow: '0 1px 6px rgba(0,0,0,0.18)',
+              }}
+            >
+              {t('farmers_title')}
             </span>
           </h2>
         </div>
 
-        {/* ── Carrusel: uno grande al centro, los demás a los costados ── */}
-        <div className="relative -mt-6 md:-mt-16 h-[345px] md:h-[420px] select-none [--f-gap:62vw] md:[--f-gap:340px]">
-          {shown.map((farmer, idx) => {
-            const n = shown.length;
-            let off = (idx - cur + n) % n;
-            if (off > n / 2) off -= n;
-            const center = off === 0;
-            const visible = Math.abs(off) <= 1;
-            return (
-              <div
-                key={farmer.name}
-                className="absolute top-0 left-1/2 w-[230px] md:w-[300px]"
-                style={{
-                  transform: `translateX(calc(-50% + ${off} * var(--f-gap))) scale(${center ? 1 : 0.74})`,
-                  transformOrigin: 'top center',
-                  opacity: visible ? 1 : 0,
-                  zIndex: center ? 3 : visible ? 2 : 1,
-                  // laterales opacos (tapan el título) pero atenuados
-                  filter: center ? 'none' : 'brightness(1.12) contrast(0.78) saturate(0.7)',
-                  transition: 'transform 0.8s cubic-bezier(0.2,0.8,0.2,1), opacity 0.6s ease, filter 0.6s ease',
-                  pointerEvents: visible ? 'auto' : 'none',
-                }}
-              >
-                <button
-                  onClick={() => (center ? undefined : goTo(idx))}
-                  className={`block w-full text-left ${center ? 'cursor-default' : 'cursor-pointer'}`}
-                  tabIndex={center ? -1 : 0}
-                  aria-label={center ? undefined : farmer.name}
-                >
-                  <div
-                    className="relative overflow-hidden rounded-xl"
-                    style={{ aspectRatio: '1 / 1', background: '#d9d6cc', boxShadow: center ? '0 18px 40px rgba(0,0,0,0.45)' : 'none' }}
-                  >
-                    <img
-                      src={farmer.image}
-                      alt={farmer.name}
-                      className="absolute inset-0 w-full h-full object-cover object-top"
-                      style={{ filter: 'grayscale(1) contrast(1.05)' }}
-                    />
-                    {/* nombre dentro de la foto, abajo y centrado, en naranja degradado */}
-                    <span
-                      className="absolute bottom-3 md:bottom-4 inset-x-0 text-center text-2xl md:text-[32px] leading-none uppercase"
-                      style={{
-                        fontFamily: "'Inter', system-ui, sans-serif",
-                        fontWeight: 900,
-                        letterSpacing: '-0.01em',
-                        backgroundImage: 'linear-gradient(90deg, #FF8A00 0%, #F52E01 100%)',
-                        WebkitBackgroundClip: 'text',
-                        backgroundClip: 'text',
-                        color: 'transparent',
-                        filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.45))',
-                      }}
-                    >
-                      {farmer.name.split(' ')[0]}
-                    </span>
-                  </div>
-                </button>
-
-                {/* Dos botones: su historia / su café (unifica productores y catálogo) */}
-                <div className="mt-4 flex flex-col gap-2" style={{ pointerEvents: center ? 'auto' : 'none' }}>
-                  <button
-                    onClick={() => openStory(idx)}
-                    tabIndex={center ? 0 : -1}
-                    className="w-full rounded-full px-3 py-2.5 text-xs md:text-sm font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
-                    style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: 'rgba(255,255,255,0.85)', border: `1.5px solid ${INK}` }}
-                  >
-                    {t('farmers_btn_story')}
-                  </button>
-                  {products.some((p) => p.producerId === farmer.id) && (
-                    <button
-                      onClick={() => openCoffee(idx)}
-                      tabIndex={center ? 0 : -1}
-                      className="relative overflow-hidden w-full rounded-full px-3 py-2.5 text-xs md:text-sm font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
-                      style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: GREEN, boxShadow: '0 6px 16px rgba(38,226,55,0.38)' }}
-                    >
-                      <span className="relative z-10">{t('farmers_btn_coffee')}</span>
-                      <span className="absolute top-0 bottom-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/45 to-transparent" />
-                    </button>
-                  )}
-                </div>
+        {/* Grilla ordenada de productores (fotos en blanco y negro) */}
+        <div className="mt-8 md:mt-10 grid grid-cols-2 md:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10 max-w-6xl mx-auto">
+          {shown.map((farmer, idx) => (
+            <div key={farmer.name} className="flex flex-col">
+              <p className="mb-2 text-[15px] md:text-base leading-tight" style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, color: INK }}>
+                {farmer.name.split(' ')[0]}
+              </p>
+              <div className="relative overflow-hidden rounded-md group" style={{ aspectRatio: '3 / 4', background: '#d9d6cc' }}>
+                <img
+                  src={farmer.image}
+                  alt={farmer.name}
+                  className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500"
+                  style={{ filter: 'grayscale(1) contrast(1.05)' }}
+                />
               </div>
-            );
-          })}
 
-          {/* Flechas */}
-          <button
-            onClick={() => go(-1)}
-            aria-label={t('farmers_prev')}
-            className="absolute left-0 md:left-[8%] top-[38%] z-10 w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
-            style={{ background: INK, color: GREEN }}
-          >
-            <ChevronLeft size={22} strokeWidth={2.5} />
-          </button>
-          <button
-            onClick={() => go(1)}
-            aria-label={t('farmers_next')}
-            className="absolute right-0 md:right-[8%] top-[38%] z-10 w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
-            style={{ background: GREEN, color: INK }}
-          >
-            <ChevronRight size={22} strokeWidth={2.5} />
-          </button>
-        </div>
-
-        {/* Puntos */}
-        <div className="mt-2 flex justify-center gap-2">
-          {shown.map((farmer, i) => (
-            <button
-              key={farmer.name}
-              onClick={() => goTo(i)}
-              aria-label={farmer.name}
-              className="relative h-1.5 w-10 rounded-full overflow-hidden cursor-pointer"
-              style={{ background: 'rgba(13,13,12,0.15)' }}
-            >
-              {i === cur && inView && (
-                <span key={tick} className="absolute inset-0 origin-left" style={{ background: GREEN, animation: `farmers-progress ${SLIDE_MS}ms linear both` }} />
-              )}
-            </button>
+              {/* Dos botones: su historia / su café (unifica productores y catálogo) */}
+              <div className="mt-3 flex flex-col gap-2">
+                <button
+                  onClick={() => openStory(idx)}
+                  className="w-full rounded-full px-3 py-2.5 text-[11px] md:text-sm font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
+                  style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: 'rgba(255,255,255,0.85)', border: `1.5px solid ${INK}` }}
+                >
+                  {t('farmers_btn_story')}
+                </button>
+                {products.some((p) => p.producerId === farmer.id) && (
+                  <button
+                    onClick={() => openCoffee(idx)}
+                    className="relative overflow-hidden w-full rounded-full px-3 py-2.5 text-[11px] md:text-sm font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
+                    style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: GREEN, boxShadow: '0 6px 16px rgba(38,226,55,0.38)' }}
+                  >
+                    <span className="relative z-10">{t('farmers_btn_coffee')}</span>
+                    <span className="absolute top-0 bottom-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+                  </button>
+                )}
+              </div>
+            </div>
           ))}
         </div>
       </div>
-      <style>{`@keyframes farmers-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }`}</style>
+
 
               {/* Historia del productor (se abre con el botón verde) */}
               <div

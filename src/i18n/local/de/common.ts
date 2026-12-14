@@ -45,8 +45,8 @@ const de = {
   manifesto_map_legend: '{{count}} aktive Bauern auf der Karte · Tippe auf einen Punkt, um ihre Geschichte zu erfahren',
 
   // Farmers
-  farmers_eyebrow: 'Gemeinsam verändern wir das Leben unserer',
-  farmers_title: 'PRODUZENTEN',
+  farmers_eyebrow: 'Gemeinsam verändern wir das Leben von',
+  farmers_title: 'Unsere Bauern',
   farmers_prev: 'Zurück',
   farmers_next: 'Weiter',
   // botones bajo cada productor (historia / producto)
