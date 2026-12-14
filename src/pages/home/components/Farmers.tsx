@@ -136,7 +136,7 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
         </div>
 
         {/* Grilla ordenada de productores (fotos en blanco y negro) */}
-        <div className="mt-8 md:mt-10 grid grid-cols-2 md:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10 max-w-[350px] sm:max-w-sm md:max-w-4xl mx-auto">
+        <div className="mt-8 md:mt-10 grid grid-cols-2 md:grid-cols-4 gap-x-4 md:gap-x-9 gap-y-10 max-w-[350px] sm:max-w-sm md:max-w-[932px] mx-auto">
           {shown.map((farmer, idx) => (
             <div key={farmer.name} className="flex flex-col">
               <p className="mb-2 text-sm md:text-[15px] leading-tight" style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, color: INK }}>
