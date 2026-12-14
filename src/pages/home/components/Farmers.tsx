@@ -136,10 +136,10 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
         </div>
 
         {/* Grilla ordenada de productores (fotos en blanco y negro) */}
-        <div className="mt-8 md:mt-10 grid grid-cols-2 md:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10 max-w-6xl mx-auto">
+        <div className="mt-8 md:mt-10 grid grid-cols-2 md:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10 max-w-[350px] sm:max-w-sm md:max-w-4xl mx-auto">
           {shown.map((farmer, idx) => (
             <div key={farmer.name} className="flex flex-col">
-              <p className="mb-2 text-[15px] md:text-base leading-tight" style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, color: INK }}>
+              <p className="mb-2 text-sm md:text-[15px] leading-tight" style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, color: INK }}>
                 {farmer.name.split(' ')[0]}
               </p>
               <div className="relative overflow-hidden rounded-md group" style={{ aspectRatio: '3 / 4', background: '#d9d6cc' }}>
@@ -153,17 +153,19 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
 
               {/* Dos botones: su historia / su café (unifica productores y catálogo) */}
               <div className="mt-3 flex flex-col gap-2">
+                {/* latido suave + destello, para llamar la atención (cada botón con un pequeño desfase) */}
                 <button
                   onClick={() => openStory(idx)}
-                  className="w-full rounded-full px-3 py-2.5 text-[11px] md:text-sm font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
-                  style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: 'rgba(255,255,255,0.85)', border: `1.5px solid ${INK}` }}
+                  className="farmers-pulse relative overflow-hidden w-full rounded-full px-2 md:px-3 py-2 text-[10px] md:text-xs font-bold whitespace-nowrap cursor-pointer"
+                  style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: 'rgba(255,255,255,0.9)', border: `1.5px solid ${INK}`, animationDelay: `${idx * 0.35}s` }}
                 >
-                  {t('farmers_btn_story')}
+                  <span className="relative z-10">{t('farmers_btn_story')}</span>
+                  <span className="absolute top-0 bottom-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-black/10 to-transparent" />
                 </button>
                 {products.some((p) => p.producerId === farmer.id) && (
                   <button
                     onClick={() => openCoffee(idx)}
-                    className="relative overflow-hidden w-full rounded-full px-3 py-2.5 text-[11px] md:text-sm font-bold cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
+                    className="relative overflow-hidden w-full rounded-full px-2 md:px-3 py-2 text-[10px] md:text-xs font-bold whitespace-nowrap cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
                     style={{ fontFamily: "'Inter', system-ui, sans-serif", color: INK, background: GREEN, boxShadow: '0 6px 16px rgba(38,226,55,0.38)' }}
                   >
                     <span className="relative z-10">{t('farmers_btn_coffee')}</span>
@@ -176,6 +178,13 @@ const Farmers = ({ onAddToCart }: FarmersProps) => {
         </div>
       </div>
 
+
+      <style>{`
+        @keyframes farmers-pulse { 0%, 70%, 100% { transform: scale(1); } 78% { transform: scale(1.07); } 86% { transform: scale(0.98); } 92% { transform: scale(1.03); } }
+        .farmers-pulse { animation: farmers-pulse 2.6s ease-in-out infinite; }
+        .farmers-pulse:hover { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .farmers-pulse { animation: none; } }
+      `}</style>
 
               {/* Historia del productor (se abre con el botón verde) */}
               <div
